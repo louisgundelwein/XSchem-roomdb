@@ -21,9 +21,19 @@
  */
 
 #include "xschem.h"
+#ifdef XSCHEM_HAS_ROOM
+#include <room_xschem.h>
+#endif
 #ifdef __unix__
 #include <sys/wait.h>  /* waitpid */
 #endif
+
+/* ROOM paths are documents, never Xschem text files. */
+int is_room_document(const char *name)
+{
+  size_t n = name ? strlen(name) : 0;
+  return n >= 5 && !strcmp(name + n - 5, ".room");
+}
 
 static void save_undo_freefunc(void **ptr)
 {
@@ -3311,6 +3321,7 @@ static void append_line(int c, const double *values, const char *attributes)
     ptr[i].y1 = values[1];
     ptr[i].x2 = values[2];
     ptr[i].y2 = values[3];
+    ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
     ptr[i].prop_ptr=NULL;
     ptr[i].sel=0;
     my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
@@ -3586,25 +3597,11 @@ static void load_polygon(FILE *fd)
     my_free(_ALLOC_ID_, &v); my_free(_ALLOC_ID_, &attributes);
 }
 
-static void read_xschem_file(FILE *fd)
+/* Apply version and header fields for either document reader. */
+static void set_version_string(const char *value)
 {
-  int i, found, endfile;
-  char name_embedded[PATH_MAX];
-  char tag[1];
-  int inst_cnt;
-  size_t ty=0;
   char *ptr = NULL, *ptr2;
-
-  dbg(1, ("read_xschem_file(): start\n"));
-  inst_cnt = endfile = 0;
-  xctx->file_version[0] = '\0';
-  while(!endfile)
-  {
-    if(fscanf(fd," %c",tag)==EOF) break; /* space before %c --> eat white space */
-    switch(tag[0])
-    {
-     case 'v':
-      load_ascii_string(&xctx->version_string, fd);
+  my_strdup2(_ALLOC_ID_, &xctx->version_string, value);
       if(xctx->version_string) {
         my_snprintf(xctx->file_version, S(xctx->file_version), "%s",
                     get_tok_value(xctx->version_string, "file_version", 0));
@@ -3622,7 +3619,33 @@ static void read_xschem_file(FILE *fd)
         my_strdup2(_ALLOC_ID_, &xctx->header_text, ptr2);
         my_free(_ALLOC_ID_,&ptr);
       }
-      dbg(1, ("read_xschem_file(): file_version=%s\n", xctx->file_version));
+}
+
+#ifdef XSCHEM_HAS_ROOM
+#include "room_direct.inc"
+#endif
+
+static void read_xschem_file(FILE *fd)
+{
+  int i, found, endfile;
+  char name_embedded[PATH_MAX];
+  char tag[1];
+  int inst_cnt;
+  size_t ty=0;
+  char *ptr = NULL;
+
+  dbg(1, ("read_xschem_file(): start\n"));
+  inst_cnt = endfile = 0;
+  xctx->file_version[0] = '\0';
+  while(!endfile)
+  {
+    if(fscanf(fd," %c",tag)==EOF) break; /* space before %c --> eat white space */
+    switch(tag[0])
+    {
+     case 'v':
+      load_ascii_string(&ptr, fd);
+      set_version_string(ptr);
+      my_free(_ALLOC_ID_, &ptr);
       break;
      case '#':
       read_line(fd, 1);
@@ -3935,6 +3958,12 @@ int save_schematic(const char *schname, int fast) /* 20171020 added return value
   char msg[PATH_MAX + 100];
 
   if(!schname || !strcmp(schname, "")) return 0;
+#ifdef XSCHEM_HAS_ROOM
+  if(xctx->room_document || is_room_document(schname)) return room_save(schname, fast);
+#else
+  if(is_room_document(schname)) { info("ROOM support is disabled in this build\n"); return 0; }
+#endif
+
 
   dbg(1, ("save_schematic(): currsch=%d schname=%s\n",xctx->currsch, schname));
   dbg(1, ("save_schematic(): sch[currsch]=%s\n", xctx->sch[xctx->currsch] ? xctx->sch[xctx->currsch] : "<NULL>"));
@@ -4051,6 +4080,17 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
   struct stat buf;
   int ret = 1; /* success */
 
+#ifdef XSCHEM_HAS_ROOM
+  rx_document *room = NULL;
+  if(is_room_document(fname)) {
+    room = room_prepare(fname);
+    if(!room) return 0;
+    if(reset_undo) { xctx->currsch = 0; remove_symbols(); }
+  }
+#else
+  if(is_room_document(fname)) { info("ROOM support is disabled in this build\n"); return 0; }
+#endif
+
   xctx->prep_hi_structs=0;
   xctx->prep_net_structs=0;
   xctx->prep_hash_inst=0;
@@ -4126,6 +4166,10 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
         xctx->time_last_modify = -1; /* file does not exist, set mtime to -1 (undefined)*/
       }
     } else {xctx->time_last_modify = -1;} /* undefined */
+#ifdef XSCHEM_HAS_ROOM
+    if(room) fd = NULL;
+    else
+#endif
     if(generator) {
       char *cmd;
       cmd = get_generator_command(ffname);
@@ -4135,7 +4179,11 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
       } else fd = NULL;
     }
     else fd=my_fopen(name,fopen_read_mode);
-    if( fd == NULL) {
+    if( fd == NULL
+#ifdef XSCHEM_HAS_ROOM
+        && !room
+#endif
+    ) {
       size_t len;
       ret = 0;
       if(alert) {
@@ -4157,15 +4205,30 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
     } else {
       clear_drawing();
       dbg(1, ("load_schematic(): reading file: %s\n", name));
-      read_xschem_file(fd);
-      if(generator) pclose(fd);
-      else fclose(fd); /* 20150326 moved before load symbols */
+#ifdef XSCHEM_HAS_ROOM
+      if(room) {
+        int install = 1; rx_error *error = NULL;
+        if(!rx_read(room, room_string(""), room_receive, &install, &error)) {
+          rx_close(room); return room_failure(error, "ROOM installation failed");
+        }
+        int_hash_free(&xctx->floater_inst_table);
+      } else
+#endif
+      {
+        read_xschem_file(fd);
+        if(generator) pclose(fd);
+        else fclose(fd); /* 20150326 moved before load symbols */
+      }
       if(reset_undo) set_modify(0);
       dbg(2, ("load_schematic(): loaded file:wire=%d inst=%d\n",xctx->wires , xctx->instances));
       if(load_symbols) link_symbols_to_instances(-1);
       if(reset_undo) {
         tclvareval("is_xschem_file {", xctx->sch[xctx->currsch], "}", NULL);
-        if(!strcmp(tclresult(), "SYMBOL") || xctx->instances == 0) {
+        if(!strcmp(tclresult(), "SYMBOL") || (xctx->instances == 0
+#ifdef XSCHEM_HAS_ROOM
+            && !room
+#endif
+          )) {
           if(xctx->netlist_type != CAD_SYMBOL_ATTRS) xctx->save_netlist_type = xctx->netlist_type;
           xctx->netlist_type = CAD_SYMBOL_ATTRS;
           set_tcl_netlist_type(xctx);
@@ -4187,6 +4250,12 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
     set_unique_sch_name(xctx, (xctx->netlist_type == CAD_SYMBOL_ATTRS) ? "untitled.sym" : "untitled.sch");
     if(reset_undo) set_modify(0);
   }
+#ifdef XSCHEM_HAS_ROOM
+  rx_close(xctx->room_document);
+  xctx->room_document = room;
+  my_free(_ALLOC_ID_, &xctx->room_path);
+  if(room) my_strdup2(_ALLOC_ID_, &xctx->room_path, xctx->sch[xctx->currsch]);
+#endif
   check_collapsing_objects();
   if(reset_undo && tclgetboolvar("autotrim_wires")) trim_wires();
   update_conn_cues(WIRELAYER, 0, 0);
@@ -4244,6 +4313,9 @@ int load_schematic_from_buffer(const char *data, size_t len, const char *logical
   int ret = 1;
 
   if(!xctx) return 0;
+#ifdef XSCHEM_HAS_ROOM
+  if(xctx->room_document) return room_failure(NULL, "Text-buffer replacement of a ROOM document is unsupported");
+#endif
   xctx->prep_hi_structs=0;
   xctx->prep_net_structs=0;
   xctx->prep_hash_inst=0;

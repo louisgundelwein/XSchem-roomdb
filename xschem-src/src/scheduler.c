@@ -3305,8 +3305,8 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
             /* no implicit undo: if needed do it before loading */
             /* if(!undo_reset) xctx->push_undo(0); */
             if(!first_loaded) {
-              if(undo_reset) xctx->currsch = 0;
-              if(!keep_symbols) remove_symbols();
+              if(undo_reset && !is_room_document(f)) xctx->currsch = 0;
+              if(!keep_symbols && !is_room_document(f)) remove_symbols();
               if(!nofullzoom) {
                 xctx->zoom=CADINITIALZOOM;
                 xctx->mooz=1/CADINITIALZOOM;
@@ -3325,6 +3325,13 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
             } else {
               first_loaded = 1;
               ret = load_schematic(load_symbols, f, undo_reset, !force);
+#ifdef XSCHEM_HAS_ROOM
+              if(!ret && is_room_document(f)) {
+                const char *error = Tcl_GetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
+                Tcl_SetResult(interp, (char *)(error ? error : "ROOM load failed"), TCL_VOLATILE);
+                return TCL_ERROR;
+              }
+#endif
               dbg(1, ("xschem load: f=%s, ret=%d\n", f, ret));
               if(undo_reset) {
                 tclvareval("update_recent_file {", f, "}", NULL);
@@ -5278,6 +5285,11 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
       if(!strcmp(xctx->sch[xctx->currsch], "")) {   /* check if unnamed schematic, use saveas in this case... */
         saveas(NULL, SCHEMATIC);
       } else {
+#ifdef XSCHEM_HAS_ROOM
+        if(xctx->room_document) {
+          if(!save_schematic(xctx->sch[xctx->currsch], fast)) return TCL_ERROR;
+        } else
+#endif
         save(0, fast);
       }
     }

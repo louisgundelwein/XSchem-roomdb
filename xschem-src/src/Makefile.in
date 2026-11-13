@@ -37,6 +37,12 @@ all: xschem rawtovcd
 
 include $(ROOT)/Makefile.conf
 
+# Opt in at make time with ROOM_PREFIX pointing to the typed adapter install.
+ifneq ($(ROOM_PREFIX),)
+CFLAGS += -DXSCHEM_HAS_ROOM -I$(ROOM_PREFIX)/include
+LDFLAGS += -L$(ROOM_PREFIX)/lib -Wl,-rpath,$(ROOM_PREFIX)/lib -lroom_xschem
+endif
+
 rawtovcd: rawtovcd.o
 	$(CC) -o  rawtovcd rawtovcd.o -lm
 
@@ -62,6 +68,7 @@ eval_expr.c: eval_expr.y
 parselabel.o: expandlabel.h
 
 $(OBJ): xschem.h ../config.h Makefile
+save.o: room_direct.inc
 
 clean: FORCE
 	rm -rf rawtovcd xschem *.o eval_expr.c expandlabel.[ch] parselabel.c
