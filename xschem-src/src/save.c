@@ -3273,51 +3273,24 @@ static void write_xschem_file(FILE *fd)
   save_inst(fd, 0);
 }
 
-static void load_text(FILE *fd)
+/* Append a parsed wire; shared by the file reader and typed ROOM loader. */
+static void append_wire(const double *values, const char *attributes)
 {
-  int i;
-  dbg(3, ("load_text(): start\n"));
-  check_text_storage();
-  i=xctx->texts;
-  xctx->text[i].txt_ptr=NULL;
-  load_ascii_string(&xctx->text[i].txt_ptr,fd);
-  if(fscanf(fd, "%lf %lf %hd %hd %lf %lf ",
-    &xctx->text[i].x0, &xctx->text[i].y0, &xctx->text[i].rot,
-    &xctx->text[i].flip, &xctx->text[i].xscale,
-    &xctx->text[i].yscale)<6) {
-    info("WARNING:  missing fields for TEXT object, ignoring\n");
-    read_line(fd, 0);
-    return;
-  }
-  xctx->text[i].prop_ptr=NULL;
-  xctx->text[i].font=NULL;
-  xctx->text[i].floater_instname=NULL;
-  xctx->text[i].floater_ptr=NULL;
-  xctx->text[i].sel=0;
-  load_ascii_string(&xctx->text[i].prop_ptr,fd);
-  set_text_flags(&xctx->text[i]);
-  xctx->texts++;
-}
-
-static void load_wire(FILE *fd)
-{
-    xWire *ptr;
     int i;
-
+    xWire *ptr;
+    
     check_wire_storage();
-    ptr = xctx->wire;
     i = xctx->wires;
-    dbg(3, ("load_wire(): start\n"));
-    if(fscanf(fd, "%lf %lf %lf %lf",&ptr[i].x1, &ptr[i].y1, &ptr[i].x2, &ptr[i].y2 )<4) {
-      info("WARNING:  missing fields for WIRE object, ignoring\n");
-      read_line(fd, 0);
-      return;
-    }
+    ptr = xctx->wire;
+    ptr[i].x1 = values[0];
+    ptr[i].y1 = values[1];
+    ptr[i].x2 = values[2];
+    ptr[i].y2 = values[3];
     ptr[i].prop_ptr = NULL;
     ptr[i].end1 = ptr[i].end2 = ptr[i].sel = 0;
     ptr[i].bus = 0.0;
     ptr[i].flags = 0;
-    load_ascii_string( &ptr[i].prop_ptr, fd);
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
     ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
     set_wire_flags(&ptr[i]);
@@ -3325,103 +3298,23 @@ static void load_wire(FILE *fd)
     xctx->wires++;
 }
 
-static void load_inst(int k, FILE *fd)
+/* Append a parsed line; shared by the file reader and typed ROOM loader. */
+static void append_line(int c, const double *values, const char *attributes)
 {
     int i;
-    char *prop_ptr=NULL;
-    char name[PATH_MAX];
-    char *tmp = NULL;
-
-    i=xctx->instances;
-    check_inst_storage();
-    load_ascii_string(&tmp, fd);
-    if(!tmp) return;
-    my_strncpy(name, tmp, S(name));
-    dbg(1, ("load_inst(): 1: name=%s\n", name));
-    if(!strcmp(xctx->file_version,"1.0") ) {
-      my_strncpy(name, add_ext(name, ".sym"), S(name));
-    }
-    xctx->inst[i].name=NULL;
-    /* avoid as much as possible calls to rel_sym_path (slow) */
-    #ifdef __unix__
-    if(name[0] == '/') my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, rel_sym_path(name));
-    else my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, name);
-    #else
-    if(isupper(name[0]) && name[1] == ':' && name[1] == '/') my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, rel_sym_path(name));
-    else my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, name);
-    #endif
-    my_free(_ALLOC_ID_, &tmp);
-    if(fscanf(fd, "%lf %lf %hd %hd", &xctx->inst[i].x0, &xctx->inst[i].y0,
-       &xctx->inst[i].rot, &xctx->inst[i].flip) < 4) {
-      info("WARNING: missing fields for INSTANCE object, ignoring.\n");
-      read_line(fd, 0);
-    } else {
-      xctx->inst[i].color=-10000;
-      xctx->inst[i].sel=0;
-      xctx->inst[i].ptr=-1; /*04112003 was 0 */
-      xctx->inst[i].instname=NULL;
-      xctx->inst[i].prop_ptr=NULL;
-      xctx->inst[i].lab=NULL; /* assigned in link_symbols_to_instances */
-      xctx->inst[i].node=NULL;
-      load_ascii_string(&prop_ptr,fd);
-      my_strdup(_ALLOC_ID_, &xctx->inst[i].prop_ptr, prop_ptr);
-
-      set_inst_flags(&xctx->inst[i]);
-      dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
-               xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
-      xctx->instances++;
-    }
-    my_free(_ALLOC_ID_, &prop_ptr);
-}
-
-static void load_polygon(FILE *fd)
-{
-    const char *fill_ptr;
-    int i,c, j, points;
-    xPoly *ptr;
+    xLine *ptr;
     const char *dash;
-
-    dbg(3, ("load_polygon(): start\n"));
-    if(fscanf(fd, "%d %d",&c, &points)<2) {
-      info("WARNING: missing fields for POLYGON object, ignoring.\n");
-      read_line(fd, 0);
-      return;
-    }
-    if(c<0 || c>=cadlayers) {
-      info("WARNING: wrong layer number for POLYGON object, ignoring.\n");
-      read_line(fd, 0);
-      return;
-    }
-    check_polygon_storage(c);
-    i=xctx->polygons[c];
-    ptr=xctx->poly[c];
-    ptr[i].x=NULL;
-    ptr[i].y=NULL;
-    ptr[i].selected_point=NULL;
+    check_line_storage(c);
+    i = xctx->lines[c];
+    ptr = xctx->line[c];
+    ptr[i].x1 = values[0];
+    ptr[i].y1 = values[1];
+    ptr[i].x2 = values[2];
+    ptr[i].y2 = values[3];
     ptr[i].prop_ptr=NULL;
-    ptr[i].x = my_calloc(_ALLOC_ID_, points, sizeof(double));
-    ptr[i].y = my_calloc(_ALLOC_ID_, points, sizeof(double));
-    ptr[i].selected_point= my_calloc(_ALLOC_ID_, points, sizeof(unsigned short));
-    ptr[i].points=points;
     ptr[i].sel=0;
-    for(j=0;j<points; ++j) {
-      if(fscanf(fd, "%lf %lf ",&(ptr[i].x[j]), &(ptr[i].y[j]))<2) {
-        info("WARNING: missing fields for POLYGON points, ignoring.\n");
-        my_free(_ALLOC_ID_, &ptr[i].x);
-        my_free(_ALLOC_ID_, &ptr[i].y);
-        my_free(_ALLOC_ID_, &ptr[i].selected_point);
-        read_line(fd, 0);
-        return;
-      }
-    }
-    load_ascii_string( &ptr[i].prop_ptr, fd);
-    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
-    if( !strcmp(fill_ptr, "full") )
-      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
-    else if( !strboolcmp(fill_ptr, "true") )
-      ptr[i].fill = 1;
-    else
-      ptr[i].fill = 0;
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
     dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
     if(strcmp(dash, "")) {
       int d = atoi(dash);
@@ -3429,81 +3322,27 @@ static void load_polygon(FILE *fd)
     } else {
       ptr[i].dash = 0;
     }
-    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
-    xctx->polygons[c]++;
+    xctx->lines[c]++;
 }
 
-static void load_arc(FILE *fd)
+/* Append a parsed box; shared by the file reader and typed ROOM loader. */
+static void append_box(int c, const double *values, const char *attributes)
 {
-    int n,i,c;
-    xArc *ptr;
-    const char *dash, *fill_ptr;
-
-    dbg(3, ("load_arc(): start\n"));
-    n = fscanf(fd, "%d",&c);
-    if(n != 1 || c < 0 || c >= cadlayers) {
-      info("WARNING: wrong or missing layer number for ARC object, ignoring.\n");
-      read_line(fd, 0);
-      return;
-    }
-    check_arc_storage(c);
-    i=xctx->arcs[c];
-    ptr=xctx->arc[c];
-    if(fscanf(fd, "%lf %lf %lf %lf %lf ",&ptr[i].x, &ptr[i].y,
-           &ptr[i].r, &ptr[i].a, &ptr[i].b) < 5) {
-      info("WARNING:  missing fields for ARC object, ignoring\n");
-      read_line(fd, 0);
-      return;
-    }
-    ptr[i].prop_ptr=NULL;
-    ptr[i].sel=0;
-    load_ascii_string(&ptr[i].prop_ptr, fd);
-
-    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
-    if( !strcmp(fill_ptr, "full") )
-      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
-    else if( !strboolcmp(fill_ptr, "true") )
-      ptr[i].fill = 1;
-    else
-      ptr[i].fill = 0;
-    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
-    if(strcmp(dash, "")) {
-      int d = atoi(dash);
-      ptr[i].dash = (short)(d >= 0 ? d : 0);
-    } else {
-      ptr[i].dash = 0;
-    }
-    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
-    xctx->arcs[c]++;
-}
-
-static void load_box(FILE *fd)
-{
-    int i,n,c;
+    int i;
     xRect *ptr;
     const char *attr, *fill_ptr;
-
-    dbg(3, ("load_box(): start\n"));
-    n = fscanf(fd, "%d",&c);
-    if(n != 1 || c < 0 || c >= cadlayers) {
-      info("WARNING: wrong or missing layer number for xRECT object, ignoring.\n");
-      read_line(fd, 0);
-      return;
-    }
     check_box_storage(c);
-    i=xctx->rects[c];
-    ptr=xctx->rect[c];
-    if(fscanf(fd, "%lf %lf %lf %lf ",&ptr[i].x1, &ptr[i].y1,
-       &ptr[i].x2, &ptr[i].y2) < 4) {
-      info("WARNING:  missing fields for xRECT object, ignoring\n");
-      read_line(fd, 0);
-      return;
-    }
+    i = xctx->rects[c];
+    ptr = xctx->rect[c];
+    ptr[i].x1 = values[0];
+    ptr[i].y1 = values[1];
+    ptr[i].x2 = values[2];
+    ptr[i].y2 = values[3];
     RECTORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
     ptr[i].extraptr=NULL;
     ptr[i].prop_ptr=NULL;
     ptr[i].sel=0;
-    load_ascii_string( &ptr[i].prop_ptr, fd);
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
     fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
     if( !strcmp(fill_ptr, "full") )
@@ -3539,32 +3378,31 @@ static void load_box(FILE *fd)
     xctx->rects[c]++;
 }
 
-static void load_line(FILE *fd)
+/* Append a parsed arc; shared by the file reader and typed ROOM loader. */
+static void append_arc(int c, const double *values, const char *attributes)
 {
-    int i,n, c;
-    xLine *ptr;
-    const char *dash;
-
-    dbg(3, ("load_line(): start\n"));
-    n = fscanf(fd, "%d",&c);
-    if(n != 1 || c < 0 || c >= cadlayers) {
-      info("WARNING: Wrong or missing layer number for LINE object, ignoring\n");
-      read_line(fd, 0);
-      return;
-    }
-    check_line_storage(c);
-    i=xctx->lines[c];
-    ptr=xctx->line[c];
-    if(fscanf(fd, "%lf %lf %lf %lf ",&ptr[i].x1, &ptr[i].y1, &ptr[i].x2, &ptr[i].y2) < 4) {
-      info("WARNING:  missing fields for LINE object, ignoring\n");
-      read_line(fd, 0);
-      return;
-    }
-    ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    int i;
+    xArc *ptr;
+    const char *dash, *fill_ptr;
+    check_arc_storage(c);
+    i = xctx->arcs[c];
+    ptr = xctx->arc[c];
+    ptr[i].x = values[0];
+    ptr[i].y = values[1];
+    ptr[i].r = values[2];
+    ptr[i].a = values[3];
+    ptr[i].b = values[4];
     ptr[i].prop_ptr=NULL;
     ptr[i].sel=0;
-    load_ascii_string( &ptr[i].prop_ptr, fd);
-    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
+    else if( !strboolcmp(fill_ptr, "true") )
+      ptr[i].fill = 1;
+    else
+      ptr[i].fill = 0;
     dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
     if(strcmp(dash, "")) {
       int d = atoi(dash);
@@ -3572,7 +3410,180 @@ static void load_line(FILE *fd)
     } else {
       ptr[i].dash = 0;
     }
-    xctx->lines[c]++;
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    xctx->arcs[c]++;
+}
+
+/* Append parsed text and initialize its cached rendering fields. */
+static void append_text(const double *v, int rotation, int flip, const char *text, const char *attributes)
+{
+  int i;
+  check_text_storage(); i = xctx->texts;
+  xctx->text[i].txt_ptr = NULL;
+  my_strdup2(_ALLOC_ID_, &xctx->text[i].txt_ptr, text);
+  xctx->text[i].x0 = v[0]; xctx->text[i].y0 = v[1];
+  xctx->text[i].xscale = v[2]; xctx->text[i].yscale = v[3];
+  xctx->text[i].rot = rotation; xctx->text[i].flip = flip;
+  xctx->text[i].prop_ptr=NULL;
+  xctx->text[i].font=NULL;
+  xctx->text[i].floater_instname=NULL;
+  xctx->text[i].floater_ptr=NULL;
+  xctx->text[i].sel=0;
+  my_strdup2(_ALLOC_ID_, &xctx->text[i].prop_ptr, attributes);
+  set_text_flags(&xctx->text[i]);
+  xctx->texts++;
+}
+
+/* Append an instance without interactive placement or undo side effects. */
+static void append_inst(const double *v, int rotation, int flip, const char *name, const char *attributes)
+{
+    int i = xctx->instances;
+    check_inst_storage();
+    xctx->inst[i].name = NULL;
+    my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, name[0] == '/' ? rel_sym_path(name) : name);
+    xctx->inst[i].x0 = v[0]; xctx->inst[i].y0 = v[1];
+    xctx->inst[i].rot = rotation; xctx->inst[i].flip = flip;
+      xctx->inst[i].color=-10000;
+      xctx->inst[i].sel=0;
+      xctx->inst[i].ptr=-1; /*04112003 was 0 */
+      xctx->inst[i].instname=NULL;
+      xctx->inst[i].prop_ptr=NULL;
+      xctx->inst[i].lab=NULL; /* assigned in link_symbols_to_instances */
+      xctx->inst[i].node=NULL;
+
+      my_strdup(_ALLOC_ID_, &xctx->inst[i].prop_ptr, attributes);
+
+      set_inst_flags(&xctx->inst[i]);
+      dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
+               xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
+      xctx->instances++;
+}
+
+/* Append polygon values and initialize selection and style fields. */
+static void append_polygon(int c, int points, const double *v, const char *attributes)
+{
+    int j, i; xPoly *ptr;
+    const char *fill_ptr, *dash;
+    check_polygon_storage(c); i = xctx->polygons[c]; ptr = xctx->poly[c];
+    ptr[i].prop_ptr = NULL; ptr[i].sel = 0; ptr[i].points = points;
+    ptr[i].x = my_calloc(_ALLOC_ID_, points, sizeof(double));
+    ptr[i].y = my_calloc(_ALLOC_ID_, points, sizeof(double));
+    ptr[i].selected_point = my_calloc(_ALLOC_ID_, points, sizeof(unsigned short));
+    for(j = 0; j < points; ++j) { ptr[i].x[j] = v[j*2]; ptr[i].y[j] = v[j*2+1]; }
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
+    else if( !strboolcmp(fill_ptr, "true") )
+      ptr[i].fill = 1;
+    else
+      ptr[i].fill = 0;
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    xctx->polygons[c]++;
+}
+
+static void load_wire(FILE *fd)
+{
+    double v[4];
+    char *attributes = NULL;
+    
+    if (
+        fscanf(fd, "%lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3]) != 4) {
+        info("WARNING: malformed wire, ignoring\n"); read_line(fd, 0); return;
+    }
+    load_ascii_string(&attributes, fd);
+    append_wire(v, attributes);
+    my_free(_ALLOC_ID_, &attributes);
+}
+
+static void load_line(FILE *fd)
+{
+    double v[4];
+    char *attributes = NULL;
+    int c;
+    if (fscanf(fd, "%d", &c) != 1 || c < 0 || c >= cadlayers || 
+        fscanf(fd, "%lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3]) != 4) {
+        info("WARNING: malformed line, ignoring\n"); read_line(fd, 0); return;
+    }
+    load_ascii_string(&attributes, fd);
+    append_line(c, v, attributes);
+    my_free(_ALLOC_ID_, &attributes);
+}
+
+static void load_box(FILE *fd)
+{
+    double v[4];
+    char *attributes = NULL;
+    int c;
+    if (fscanf(fd, "%d", &c) != 1 || c < 0 || c >= cadlayers || 
+        fscanf(fd, "%lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3]) != 4) {
+        info("WARNING: malformed box, ignoring\n"); read_line(fd, 0); return;
+    }
+    load_ascii_string(&attributes, fd);
+    append_box(c, v, attributes);
+    my_free(_ALLOC_ID_, &attributes);
+}
+
+static void load_arc(FILE *fd)
+{
+    double v[5];
+    char *attributes = NULL;
+    int c;
+    if (fscanf(fd, "%d", &c) != 1 || c < 0 || c >= cadlayers || 
+        fscanf(fd, "%lf %lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3], &v[4]) != 5) {
+        info("WARNING: malformed arc, ignoring\n"); read_line(fd, 0); return;
+    }
+    load_ascii_string(&attributes, fd);
+    append_arc(c, v, attributes);
+    my_free(_ALLOC_ID_, &attributes);
+}
+
+static void load_text(FILE *fd)
+{
+  double v[4]; short rotation, flip;
+  char *text = NULL, *attributes = NULL;
+  load_ascii_string(&text, fd);
+  if(fscanf(fd, "%lf %lf %hd %hd %lf %lf", &v[0], &v[1], &rotation, &flip, &v[2], &v[3]) == 6) {
+    load_ascii_string(&attributes, fd);
+    append_text(v, rotation, flip, text, attributes);
+  } else { info("WARNING: malformed text, ignoring\n"); read_line(fd, 0); }
+  my_free(_ALLOC_ID_, &text); my_free(_ALLOC_ID_, &attributes);
+}
+
+static void load_inst(int k, FILE *fd)
+{
+    double v[2]; short rotation, flip;
+    char *name = NULL, *attributes = NULL;
+    load_ascii_string(&name, fd);
+    if(!name) return;
+    if(!strcmp(xctx->file_version, "1.0")) my_strdup2(_ALLOC_ID_, &name, add_ext(name, ".sym"));
+    if(fscanf(fd, "%lf %lf %hd %hd", &v[0], &v[1], &rotation, &flip) == 4) {
+        load_ascii_string(&attributes, fd);
+        append_inst(v, rotation, flip, name, attributes);
+    } else { info("WARNING: malformed instance, ignoring\n"); read_line(fd, 0); }
+    my_free(_ALLOC_ID_, &name); my_free(_ALLOC_ID_, &attributes);
+}
+
+static void load_polygon(FILE *fd)
+{
+    int c, n, j; double *v;
+    char *attributes = NULL;
+    if(fscanf(fd, "%d %d", &c, &n) != 2 || c < 0 || c >= cadlayers || n < 2) {
+        info("WARNING: malformed polygon, ignoring\n"); read_line(fd, 0); return;
+    }
+    v = my_calloc(_ALLOC_ID_, n * 2, sizeof(double));
+    for(j = 0; j < n * 2; ++j) if(fscanf(fd, "%lf", &v[j]) != 1) break;
+    if(j == n * 2) {
+        load_ascii_string(&attributes, fd); append_polygon(c, n, v, attributes);
+    } else { info("WARNING: missing polygon points, ignoring\n"); read_line(fd, 0); }
+    my_free(_ALLOC_ID_, &v); my_free(_ALLOC_ID_, &attributes);
 }
 
 static void read_xschem_file(FILE *fd)
