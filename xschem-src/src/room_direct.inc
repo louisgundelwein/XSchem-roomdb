@@ -1,4 +1,246 @@
-/* Typed ROOM bridge, included after the neutral constructors in save.c. */
+/* Object construction for the typed ROOM bridge. */
+/* Append a parsed wire; for the typed ROOM loader. */
+static void append_wire(const double *values, const char *attributes)
+{
+    int i;
+    xWire *ptr;
+
+    check_wire_storage();
+    i = xctx->wires;
+    ptr = xctx->wire;
+    ptr[i].x1 = values[0];
+    ptr[i].y1 = values[1];
+    ptr[i].x2 = values[2];
+    ptr[i].y2 = values[3];
+    ptr[i].prop_ptr = NULL;
+    ptr[i].end1 = ptr[i].end2 = ptr[i].sel = 0;
+    ptr[i].bus = 0.0;
+    ptr[i].flags = 0;
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+    ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    set_wire_flags(&ptr[i]);
+    ptr[i].node = NULL;
+    xctx->wires++;
+}
+
+/* Append a parsed line; for the typed ROOM loader. */
+static void append_line(int c, const double *values, const char *attributes)
+{
+    int i;
+    xLine *ptr;
+    const char *dash;
+    check_line_storage(c);
+    i = xctx->lines[c];
+    ptr = xctx->line[c];
+    ptr[i].x1 = values[0];
+    ptr[i].y1 = values[1];
+    ptr[i].x2 = values[2];
+    ptr[i].y2 = values[3];
+    ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    ptr[i].prop_ptr=NULL;
+    ptr[i].sel=0;
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    xctx->lines[c]++;
+}
+
+/* Append a parsed box; for the typed ROOM loader. */
+static void append_box(int c, const double *values, const char *attributes)
+{
+    int i;
+    xRect *ptr;
+    const char *attr, *fill_ptr;
+    check_box_storage(c);
+    i = xctx->rects[c];
+    ptr = xctx->rect[c];
+    ptr[i].x1 = values[0];
+    ptr[i].y1 = values[1];
+    ptr[i].x2 = values[2];
+    ptr[i].y2 = values[3];
+    RECTORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    ptr[i].extraptr=NULL;
+    ptr[i].prop_ptr=NULL;
+    ptr[i].sel=0;
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2;
+    else if( !strboolcmp(fill_ptr, "false") )
+      ptr[i].fill = 0;
+    else
+      ptr[i].fill = 1;
+    attr = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(attr, "")) {
+      int d = atoi(attr);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+
+    attr = get_tok_value(ptr[i].prop_ptr,"ellipse",0);
+    if(strcmp(attr, "")) {
+      int a;
+      int b;
+      if(sscanf(attr, "%d%*[ ,]%d", &a, &b) != 2) {
+        a = 0;
+        b = 360;
+      }
+      ptr[i].ellipse_a = a;
+      ptr[i].ellipse_b = b;
+    } else {
+      ptr[i].ellipse_a = -1;
+      ptr[i].ellipse_b = -1;
+    }
+
+    set_rect_flags(&xctx->rect[c][i]); /* set cached .flags bitmask from on attributes */
+    xctx->rects[c]++;
+}
+
+/* Append a parsed arc; for the typed ROOM loader. */
+static void append_arc(int c, const double *values, const char *attributes)
+{
+    int i;
+    xArc *ptr;
+    const char *dash, *fill_ptr;
+    check_arc_storage(c);
+    i = xctx->arcs[c];
+    ptr = xctx->arc[c];
+    ptr[i].x = values[0];
+    ptr[i].y = values[1];
+    ptr[i].r = values[2];
+    ptr[i].a = values[3];
+    ptr[i].b = values[4];
+    ptr[i].prop_ptr=NULL;
+    ptr[i].sel=0;
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
+    else if( !strboolcmp(fill_ptr, "true") )
+      ptr[i].fill = 1;
+    else
+      ptr[i].fill = 0;
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    xctx->arcs[c]++;
+}
+
+/* Append parsed text and initialize its cached rendering fields. */
+static void append_text(const double *v, int rotation, int flip, const char *text, const char *attributes)
+{
+  int i;
+  check_text_storage(); i = xctx->texts;
+  xctx->text[i].txt_ptr = NULL;
+  my_strdup2(_ALLOC_ID_, &xctx->text[i].txt_ptr, text);
+  xctx->text[i].x0 = v[0]; xctx->text[i].y0 = v[1];
+  xctx->text[i].xscale = v[2]; xctx->text[i].yscale = v[3];
+  xctx->text[i].rot = rotation; xctx->text[i].flip = flip;
+  xctx->text[i].prop_ptr=NULL;
+  xctx->text[i].font=NULL;
+  xctx->text[i].floater_instname=NULL;
+  xctx->text[i].floater_ptr=NULL;
+  xctx->text[i].sel=0;
+  my_strdup2(_ALLOC_ID_, &xctx->text[i].prop_ptr, attributes);
+  set_text_flags(&xctx->text[i]);
+  xctx->texts++;
+}
+
+/* Append an instance without interactive placement or undo side effects. */
+static void append_inst(const double *v, int rotation, int flip, const char *name, const char *attributes)
+{
+    int i = xctx->instances;
+    check_inst_storage();
+    xctx->inst[i].name = NULL;
+    my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, name[0] == '/' ? rel_sym_path(name) : name);
+    xctx->inst[i].x0 = v[0]; xctx->inst[i].y0 = v[1];
+    xctx->inst[i].rot = rotation; xctx->inst[i].flip = flip;
+      xctx->inst[i].color=-10000;
+      xctx->inst[i].sel=0;
+      xctx->inst[i].ptr=-1; /*04112003 was 0 */
+      xctx->inst[i].instname=NULL;
+      xctx->inst[i].prop_ptr=NULL;
+      xctx->inst[i].lab=NULL; /* assigned in link_symbols_to_instances */
+      xctx->inst[i].node=NULL;
+
+      my_strdup(_ALLOC_ID_, &xctx->inst[i].prop_ptr, attributes);
+
+      set_inst_flags(&xctx->inst[i]);
+      dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
+               xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
+      xctx->instances++;
+}
+
+/* Append polygon values and initialize selection and style fields. */
+static void append_polygon(int c, int points, const double *v, const char *attributes)
+{
+    int j, i; xPoly *ptr;
+    const char *fill_ptr, *dash;
+    check_polygon_storage(c); i = xctx->polygons[c]; ptr = xctx->poly[c];
+    ptr[i].prop_ptr = NULL; ptr[i].sel = 0; ptr[i].points = points;
+    ptr[i].x = my_calloc(_ALLOC_ID_, points, sizeof(double));
+    ptr[i].y = my_calloc(_ALLOC_ID_, points, sizeof(double));
+    ptr[i].selected_point = my_calloc(_ALLOC_ID_, points, sizeof(unsigned short));
+    for(j = 0; j < points; ++j) { ptr[i].x[j] = v[j*2]; ptr[i].y[j] = v[j*2+1]; }
+    my_strdup2(_ALLOC_ID_, &ptr[i].prop_ptr, attributes);
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
+    else if( !strboolcmp(fill_ptr, "true") )
+      ptr[i].fill = 1;
+    else
+      ptr[i].fill = 0;
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    xctx->polygons[c]++;
+}
+
+/* Apply version and header fields for either document reader. */
+static void set_version_string(const char *value)
+{
+  char *ptr = NULL, *ptr2;
+  my_strdup2(_ALLOC_ID_, &xctx->version_string, value);
+      if(xctx->version_string) {
+        my_snprintf(xctx->file_version, S(xctx->file_version), "%s",
+                    get_tok_value(xctx->version_string, "file_version", 0));
+
+
+        if((ptr2 = strstr(xctx->version_string, "xschem")) && (ptr2 - xctx->version_string < 50)) {
+          my_strdup2(_ALLOC_ID_, &ptr, subst_token(xctx->version_string, "xschem", NULL));
+        }
+        my_strdup2(_ALLOC_ID_, &ptr, subst_token(ptr, "version", NULL));
+        my_strdup2(_ALLOC_ID_, &ptr, subst_token(ptr, "file_version", NULL));
+
+        ptr2 = ptr;
+        while(*ptr2 == ' ' || *ptr2 =='\t') ptr2++; /* strip leading spaces */
+        if(*ptr2 == '\n') ptr2++; /* strip leading newline */
+        my_strdup2(_ALLOC_ID_, &xctx->header_text, ptr2);
+        my_free(_ALLOC_ID_,&ptr);
+      }
+}
+
+/* Typed ROOM bridge. */
 static rx_string room_string(const char *s)
 {
   rx_string value = {s ? s : "", s ? strlen(s) : 0};

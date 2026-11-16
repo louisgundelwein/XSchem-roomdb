@@ -17,8 +17,8 @@ selector syntax. Instances use the ordinary external Xschem symbol search.
 Hierarchy, ROOM-local symbols, generators, embedded symbols, Save As and creating
 ROOM documents are refused. JSON ROOM opens by content but cannot be saved.
 
-The view enters Xschem through the same constructors and finalization used by its
-text reader. Save captures typed values from `xctx`; neither path uses text
+The bridge constructs Xschem objects directly and uses the normal finalization.
+Ordinary schematics use the upstream text reader. Save captures typed values from `xctx`; neither path uses text
 schematic transport, `load_data`, temporary symbol files or Tcl command overrides.
 Disk undo is Xschem's normal undo format and is not the document backend.
 
