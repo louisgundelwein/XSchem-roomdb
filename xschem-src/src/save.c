@@ -3223,21 +3223,23 @@ static void save_line(FILE *fd, int select_only)
     }
 }
 
-static void write_xschem_file(FILE *fd)
+static void write_xschem_file(FILE *fd, int preserve_versions)
 {
   size_t ty=0;
   char *tmpstring = NULL;
   size_t tmpstring_size;
   char *header_ptr = xctx->header_text ? xctx->header_text : "";
+  const char *tool_version = preserve_versions ? get_tok_value(xctx->version_string, "version", 0) : XSCHEM_VERSION;
+  const char *file_version = preserve_versions ? xctx->file_version : XSCHEM_FILE_VERSION;
   dbg(1, ("write_xschem_file(): %s\n", xctx->current_name));
   tmpstring_size = strlen(header_ptr) + 100;
   tmpstring = my_malloc(_ALLOC_ID_, tmpstring_size);
   if(xctx->header_text && xctx->header_text[0]) {
     my_snprintf(tmpstring, tmpstring_size, "xschem version=%s file_version=%s\n%s",
-        XSCHEM_VERSION, XSCHEM_FILE_VERSION, header_ptr);
+        tool_version, file_version, header_ptr);
   } else {
     my_snprintf(tmpstring, tmpstring_size, "xschem version=%s file_version=%s",
-        XSCHEM_VERSION, XSCHEM_FILE_VERSION);
+        tool_version, file_version);
   }
   fprintf(fd, "v ");
   save_ascii_string(tmpstring, fd, 1);
@@ -3997,7 +3999,7 @@ int save_schematic(const char *schname, int fast) /* 20171020 added return value
   rects = xctx->rects[PINLAYER];
   rect = xctx->rect[PINLAYER];
   sort_symbol_pins(rect, rects, schname);
-  write_xschem_file(fd);
+  write_xschem_file(fd, 0);
   fclose(fd);
   /* update time stamp */
   if(!stat(schname, &buf)) {
@@ -4301,10 +4303,10 @@ static void write_current_schematic_to_fp(FILE *fd)
   rects = xctx->rects[PINLAYER];
   rect = xctx->rect[PINLAYER];
   sort_symbol_pins(rect, rects, xctx->sch[xctx->currsch] ? xctx->sch[xctx->currsch] : "buffer");
-  write_xschem_file(fd);
+  write_xschem_file(fd, 0);
 }
 
-/* Load schematic/symbol records from memory (ROOM native bridge). */
+/* Load legacy schematic/symbol text records from memory. */
 int load_schematic_from_buffer(const char *data, size_t len, const char *logical_name,
                                int load_symbols, int reset_undo)
 {
@@ -4612,7 +4614,12 @@ void push_undo(int what)
 
   my_snprintf(diff_name, S(diff_name), "%s/undo%d", xctx->undo_dirname, undo_index);
   if((fd = open_write_undo_file(diff_name, &pid))) {
-    write_xschem_file(fd);
+    /* Undo serialization must not upgrade a bound ROOM document's metadata. */
+#ifdef XSCHEM_HAS_ROOM
+    write_xschem_file(fd, xctx->room_document != NULL);
+#else
+    write_xschem_file(fd, 0);
+#endif
     close_undo_file(fd, pid);
   }
 
