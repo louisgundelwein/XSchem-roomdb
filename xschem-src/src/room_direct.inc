@@ -18,12 +18,11 @@ static char *room_encode(const char *s)
   out[i] = 0; return out;
 }
 
-/* Mirror load_ascii_string for each counted string, without FILE or Tcl transport. */
+/* Decode counted strings exactly; save rejects CR rather than silently stripping it. */
 static char *room_decode(rx_string s)
 {
   size_t i, j = 0; char *out = my_malloc(_ALLOC_ID_, s.size + 1);
   for(i = 0; i < s.size; ++i) {
-    if(s.data[i] == '\r') continue;
     if(s.data[i] == '\\' && i + 1 < s.size) ++i;
     out[j++] = s.data[i];
   }
