@@ -38,7 +38,15 @@ def listing(roots):
 
 def canonical(path):
     # Xschem includes the physical input path in this comment; all circuit lines remain exact.
-    return [line for line in path.read_text().splitlines() if not line.lower().startswith('** sch_path:')]
+    lines = [line for line in path.read_text().splitlines() if not line.lower().startswith('** sch_path:')]
+    # Only anonymous netN tokens may be renamed, with one global bijection.
+    names = {}
+    def rename(match):
+        token = match.group()
+        if token not in names:
+            names[token] = f'net{len(names) + 1}'
+        return names[token]
+    return [re.sub(r'\bnet[0-9]+\b', rename, line) for line in lines]
 
 
 def snapshot(library, path):
@@ -114,6 +122,20 @@ set keep_symbols 1
     script = work / 'edit.tcl'
     script.write_text('''if {[catch {
   if {[info exists ::room_native_error]} { error $::room_native_error }
+  set channel [open $::env(PROTO_ROOM_FILE) rb]
+  set original [read $channel]
+  close $channel
+  xschem setprop instance R1 name FORBIDDEN
+  set refused [catch {xschem save} diagnostic]
+  set channel [open $::env(PROTO_ROOM_FILE) rb]
+  set unchanged [read $channel]
+  close $channel
+  if {!$refused || $unchanged ne $original || ![xschem get modified] ||
+      [xschem getprop instance FORBIDDEN name] ne "FORBIDDEN"} {
+    error "forbidden rename did not retain original bytes and dirty editor edits"
+  }
+  puts "PASS forbidden rename refused; original byte-identical; editor edits retained"
+  xschem load -force $::env(PROTO_ROOM_FILE)
   set before [xschem getprop instance R1 value]
   xschem setprop instance R1 value 12345
   xschem save
@@ -131,21 +153,26 @@ set keep_symbols 1
 exit 0
 ''')
     run([converter, source, work / 'cmos_inv.room'], cwd=work, env=env)
-    # Monitor project, real /tmp and real user cache. The prototype binary must have
-    # been configured with --user-conf-dir under build/prototype (see README).
-    watch = [root, Path('/tmp'), Path.home() / '.cache', Path.home() / '.xschem']
+    # Observe only this run and its configured editor locations: the corpus runs concurrently.
+    watch = [work, root / 'build/prototype/user-conf']
     before = listing(watch)
     library = ctypes.CDLL(str(root / 'install/prototype/room/lib/libroom_xschem.so'))
     original_objects = snapshot(library, work / 'cmos_inv.room')
-    common = ['xvfb-run', '-a', binary, '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no']
+    common = ['xvfb-run', '-a', binary, '-r', '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no']
     run(common + ['-n', '-s', '-q', '-o', work / 'native', source], cwd=work, env=env)
     run(common + ['-n', '-s', '-q', '-o', work / 'room', work / 'cmos_inv.room'], cwd=work, env=env)
     a, b = canonical(work / 'native/cmos_inv.spice'), canonical(work / 'room/cmos_inv.spice')
     if a != b:
         print('\n'.join(difflib.unified_diff(a, b, fromfile='original.sch', tofile='direct.room')))
         raise RuntimeError('Native and ROOM SPICE differ')
-    print('PASS original/direct ROOM SPICE equivalence (only sch_path comment excluded)')
+    print('PASS original/direct ROOM SPICE equivalence (sch_path excluded; anonymous nets bijectively renamed)')
     run(common + ['--script', script, work / 'cmos_inv.room'], cwd=work, env=env)
+    run(common + ['-n', '-s', '-q', '-o', work / 'room', work / 'cmos_inv.room'], cwd=work, env=env)
+    spice = (work / 'room/cmos_inv.spice').read_text()
+    resistor = [line for line in spice.splitlines() if re.match(r'^R1\s', line, re.I)]
+    if len(resistor) != 1 or resistor[0].split()[-1] != '12345':
+        raise RuntimeError('Reopened netlist does not contain R1 value 12345')
+    print('PASS reopened netlist:', resistor[0])
     expected = []
     edited = 0
     for original in original_objects:
@@ -168,7 +195,7 @@ exit 0
     created = listing(watch) - before
     if created:
         raise RuntimeError('New .sch/.sym files detected:\n' + '\n'.join(sorted(created)))
-    print('PASS no .sch/.sym files created under workspace, /tmp, ~/.cache or ~/.xschem')
+    print('PASS no .sch/.sym files created in demo or configured editor directories')
     print('Artifacts:', work)
 
 

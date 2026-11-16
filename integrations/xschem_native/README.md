@@ -1,10 +1,11 @@
 # Direct ROOM prototype
 
-**Acceptance blocked by independent review R1–R4.** The implementation remains
-unchanged. R3 requires a scope decision: a whole-view record list has no stable
-object identity or explicit net model, so rebuilding the selected view cannot
-safely preserve its unexposed data after arbitrary edits. See workspace
-`prototype-review-round-1/{REVIEW,FIXES}.md`.
+Phase 1 permits changes to existing instance parameter/attribute values only.
+Louis narrowed the scope on 2026-11-16. Names are immutable unique identities
+captured at open. Added/deleted/moved/rotated objects, renamed instances, changed
+symbols, drawing edits and attribute-key additions/removals refuse save, retaining
+editor edits and original bytes. The adapter patches only original ROOM property
+values; it never rebuilds the view. Independent review remains pending.
 
 Private, opt-in, Linux Phase 1. The legacy `integrations/room.tcl` is unchanged.
 Use a clean rcfile: the native binary refuses startup if legacy ROOM Tcl is loaded.
@@ -44,7 +45,7 @@ make install ROOM_PREFIX="$P/install/prototype/room"
 ordinary builds; changing it does not invalidate existing object files.
 Without `ROOM_PREFIX`, no ROOM headers or libraries are needed.
 
-Independent validation commands (round 1 failed; these are not pass claims):
+Validation commands:
 
 ```sh
 ctest --test-dir "$P/build/prototype/room" -R '^xschem_native$' --output-on-failure
@@ -57,34 +58,25 @@ checks edit/save/reopen, layout and another cell, an unknown Cap'n Proto field,
 a stale revision, and a real write failure injected through `RLIMIT_FSIZE`.
 The demo compares SPICE from original `cmos_inv.sch` with direct ROOM loading,
 changes `R1.value` through Xschem's Tcl command interface and reopens the ROOM file.
-It compares all typed objects before/after, normalizing empty optional globals and
+It verifies a refused rename retains dirty edits and original bytes, then checks
+the reopened netlist contains `R1 ... 12345`. It compares typed objects, normalizing empty optional globals and
 wire/line endpoint order, and checks final file listings for new `.sch`/`.sym` files.
 An independent reviewer should additionally monitor filesystem writes to catch
 transient files and check negative open/save cases and both undo backends.
 
-## Review invariants
+## Limits and review
 
-The Room adapter README owns the detailed R1–R4 invariants. The editor review must
-also demonstrate the following using a fresh prototype build and disposable data:
+The Room adapter README describes the save contract. JSON saves, hierarchy,
+ROOM-local symbols, embedded/generated symbols, Save As and new ROOM files remain
+unsupported. Existing attribute keys may change values; keys cannot be added or
+removed. Existing raw metadata is preserved and updated only when present.
 
-- Real library devices save/reopen with exact attributes and connectivity. Keep
-  the ordinary CMOS R1 edit; a custom-symbol-only demonstration is insufficient.
-- Malformed native metadata and unsupported magnification fail before clearing
-  the drawing. Assert the prior binding, unsaved changes and undo still work.
-- Preserve opaque object properties, view properties and explicit nets/terminals
-  on no-op saves and real edits. The current `room_emit` record list carries
-  neither stable object identifiers nor explicit net data. Do not repair this
-  by matching list positions, geometry or mutable instance names after edits.
-- Failed saves retain exact edits and original bytes; external revisions refuse
-  with a visible error. The final revision-check/rename race remains a documented
-  single-writer limitation.
-- Retain the typed in-memory path and shared constructors. No `.sch`/`.sym` working
-  copies, Tcl transport/overrides, legacy changes or hidden dependency in the
-  disabled build. Use a syscall observer to cover transient file writes.
+The demo compares original/direct SPICE using one consistent anonymous `netN`
+renaming, preserving all other tokens and ordering. File listings cover only its
+own work/configuration directories so concurrent corpus work cannot interfere.
+A syscall observer is needed to catch transient writes. Workspace `PROTOTYPE.md`
+records that check, exact commands, test output and local commits.
 
-The existing demo also stops early on anonymous SPICE net numbering (N1). A future
-fix must constrain renaming to actual anonymous node tokens with one consistent
-bijection, retaining pin order, named nodes, directives and parameters. Never
-ignore arbitrary token differences or remove the separate typed edit assertion.
-Until that change is independently checked, the demo is not an end-to-end save
-acceptance result. Preserve the original round-1 evidence.
+The revision check has a final check/rename race; use one active writer. There is
+no Door lock interoperability or directory-fsync guarantee. Parent owns the fresh
+independent review; historical round-1 evidence is retained unchanged.
