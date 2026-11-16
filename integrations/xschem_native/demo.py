@@ -46,7 +46,18 @@ def canonical(path):
         if token not in names:
             names[token] = f'net{len(names) + 1}'
         return names[token]
-    return [re.sub(r'\bnet[0-9]+\b', rename, line) for line in lines]
+    normalized = []
+    for line in lines:
+        tokens = list(re.finditer(r'\S+', line))
+        # This fixed CMOS fixture uses MOSFETs (four nodes), resistors and sources
+        # (two nodes). Never rename directive, model or parameter tokens.
+        count = {'M': 4, 'R': 2, 'V': 2}.get(tokens[0].group()[0].upper(), 0) if tokens else 0
+        for token in reversed(tokens[1:count + 1]):
+            if re.fullmatch(r'net[0-9]+', token.group()):
+                replacement = rename(token)
+                line = line[:token.start()] + replacement + line[token.end():]
+        normalized.append(line)
+    return normalized
 
 
 def snapshot(library, path):
