@@ -1950,4 +1950,6 @@ extern void MyXCopyArea(Display* display, Drawable src, Drawable dest, GC gc, in
 extern int win_regexec(const char *options, const char *pattern, const char *name);
 #endif /*CADGLOBALS */
 
+#ifdef XSCHEM_HAS_ROOM
 extern int is_room_document(const char *name);
+#endif

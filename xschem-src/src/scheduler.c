@@ -3305,8 +3305,13 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
             /* no implicit undo: if needed do it before loading */
             /* if(!undo_reset) xctx->push_undo(0); */
             if(!first_loaded) {
+#ifdef XSCHEM_HAS_ROOM
               if(undo_reset && !is_room_document(f)) xctx->currsch = 0;
               if(!keep_symbols && !is_room_document(f)) remove_symbols();
+#else
+              if(undo_reset) xctx->currsch = 0;
+              if(!keep_symbols) remove_symbols();
+#endif
               if(!nofullzoom) {
                 xctx->zoom=CADINITIALZOOM;
                 xctx->mooz=1/CADINITIALZOOM;

@@ -28,12 +28,15 @@
 #include <sys/wait.h>  /* waitpid */
 #endif
 
+#ifdef XSCHEM_HAS_ROOM
 /* ROOM paths are documents, never Xschem text files. */
 int is_room_document(const char *name)
 {
   size_t n = name ? strlen(name) : 0;
   return n >= 5 && !strcmp(name + n - 5, ".room");
 }
+
+#endif
 
 static void save_undo_freefunc(void **ptr)
 {
@@ -3223,6 +3226,7 @@ static void save_line(FILE *fd, int select_only)
     }
 }
 
+#ifdef XSCHEM_HAS_ROOM
 static void write_xschem_file(FILE *fd, int preserve_versions)
 {
   size_t ty=0;
@@ -3815,6 +3819,575 @@ void make_symbol(void)
 
 }
 
+#else
+static void write_xschem_file(FILE *fd)
+{
+  size_t ty=0;
+  char *tmpstring = NULL;
+  size_t tmpstring_size;
+  char *header_ptr = xctx->header_text ? xctx->header_text : "";
+  dbg(1, ("write_xschem_file(): %s\n", xctx->current_name));
+  tmpstring_size = strlen(header_ptr) + 100;
+  tmpstring = my_malloc(_ALLOC_ID_, tmpstring_size);
+  if(xctx->header_text && xctx->header_text[0]) {
+    my_snprintf(tmpstring, tmpstring_size, "xschem version=%s file_version=%s\n%s",
+        XSCHEM_VERSION, XSCHEM_FILE_VERSION, header_ptr);
+  } else {
+    my_snprintf(tmpstring, tmpstring_size, "xschem version=%s file_version=%s",
+        XSCHEM_VERSION, XSCHEM_FILE_VERSION);
+  }
+  fprintf(fd, "v ");
+  save_ascii_string(tmpstring, fd, 1);
+  my_free(_ALLOC_ID_, &tmpstring);
+
+  if(xctx->schvhdlprop && !xctx->schsymbolprop) {
+    get_tok_value(xctx->schvhdlprop,"type",0);
+    ty = xctx->tok_size;
+    if(ty && !strcmp(xctx->sch[xctx->currsch] + strlen(xctx->sch[xctx->currsch]) - 4,".sym") ) {
+      fprintf(fd, "G {}\nK ");
+      save_ascii_string(xctx->schvhdlprop,fd, 1);
+    } else {
+      fprintf(fd, "G ");
+      save_ascii_string(xctx->schvhdlprop,fd, 1);
+      fprintf(fd, "K ");
+      save_ascii_string(xctx->schsymbolprop,fd, 1);
+    }
+  } else {
+    fprintf(fd, "G ");
+    save_ascii_string(xctx->schvhdlprop,fd, 1);
+    fprintf(fd, "K ");
+    save_ascii_string(xctx->schsymbolprop,fd, 1);
+  }
+
+  fprintf(fd, "V ");
+  save_ascii_string(xctx->schverilogprop,fd, 1);
+
+  fprintf(fd, "S ");
+  save_ascii_string(xctx->schprop,fd, 1);
+
+  fprintf(fd, "F ");
+  save_ascii_string(xctx->schspectreprop,fd, 1);
+
+  fprintf(fd, "E ");
+  save_ascii_string(xctx->schtedaxprop,fd, 1);
+
+  save_line(fd, 0);
+  save_box(fd, 0);
+  save_arc(fd, 0);
+  save_polygon(fd, 0);
+  save_text(fd, 0);
+  save_wire(fd, 0);
+  save_inst(fd, 0);
+}
+
+static void load_text(FILE *fd)
+{
+  int i;
+  dbg(3, ("load_text(): start\n"));
+  check_text_storage();
+  i=xctx->texts;
+  xctx->text[i].txt_ptr=NULL;
+  load_ascii_string(&xctx->text[i].txt_ptr,fd);
+  if(fscanf(fd, "%lf %lf %hd %hd %lf %lf ",
+    &xctx->text[i].x0, &xctx->text[i].y0, &xctx->text[i].rot,
+    &xctx->text[i].flip, &xctx->text[i].xscale,
+    &xctx->text[i].yscale)<6) {
+    info("WARNING:  missing fields for TEXT object, ignoring\n");
+    read_line(fd, 0);
+    return;
+  }
+  xctx->text[i].prop_ptr=NULL;
+  xctx->text[i].font=NULL;
+  xctx->text[i].floater_instname=NULL;
+  xctx->text[i].floater_ptr=NULL;
+  xctx->text[i].sel=0;
+  load_ascii_string(&xctx->text[i].prop_ptr,fd);
+  set_text_flags(&xctx->text[i]);
+  xctx->texts++;
+}
+
+static void load_wire(FILE *fd)
+{
+    xWire *ptr;
+    int i;
+
+    check_wire_storage();
+    ptr = xctx->wire;
+    i = xctx->wires;
+    dbg(3, ("load_wire(): start\n"));
+    if(fscanf(fd, "%lf %lf %lf %lf",&ptr[i].x1, &ptr[i].y1, &ptr[i].x2, &ptr[i].y2 )<4) {
+      info("WARNING:  missing fields for WIRE object, ignoring\n");
+      read_line(fd, 0);
+      return;
+    }
+    ptr[i].prop_ptr = NULL;
+    ptr[i].end1 = ptr[i].end2 = ptr[i].sel = 0;
+    ptr[i].bus = 0.0;
+    ptr[i].flags = 0;
+    load_ascii_string( &ptr[i].prop_ptr, fd);
+    ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    set_wire_flags(&ptr[i]);
+    ptr[i].node = NULL;
+    xctx->wires++;
+}
+
+static void load_inst(int k, FILE *fd)
+{
+    int i;
+    char *prop_ptr=NULL;
+    char name[PATH_MAX];
+    char *tmp = NULL;
+
+    i=xctx->instances;
+    check_inst_storage();
+    load_ascii_string(&tmp, fd);
+    if(!tmp) return;
+    my_strncpy(name, tmp, S(name));
+    dbg(1, ("load_inst(): 1: name=%s\n", name));
+    if(!strcmp(xctx->file_version,"1.0") ) {
+      my_strncpy(name, add_ext(name, ".sym"), S(name));
+    }
+    xctx->inst[i].name=NULL;
+    /* avoid as much as possible calls to rel_sym_path (slow) */
+    #ifdef __unix__
+    if(name[0] == '/') my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, rel_sym_path(name));
+    else my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, name);
+    #else
+    if(isupper(name[0]) && name[1] == ':' && name[1] == '/') my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, rel_sym_path(name));
+    else my_strdup2(_ALLOC_ID_, &xctx->inst[i].name, name);
+    #endif
+    my_free(_ALLOC_ID_, &tmp);
+    if(fscanf(fd, "%lf %lf %hd %hd", &xctx->inst[i].x0, &xctx->inst[i].y0,
+       &xctx->inst[i].rot, &xctx->inst[i].flip) < 4) {
+      info("WARNING: missing fields for INSTANCE object, ignoring.\n");
+      read_line(fd, 0);
+    } else {
+      xctx->inst[i].color=-10000;
+      xctx->inst[i].sel=0;
+      xctx->inst[i].ptr=-1; /*04112003 was 0 */
+      xctx->inst[i].instname=NULL;
+      xctx->inst[i].prop_ptr=NULL;
+      xctx->inst[i].lab=NULL; /* assigned in link_symbols_to_instances */
+      xctx->inst[i].node=NULL;
+      load_ascii_string(&prop_ptr,fd);
+      my_strdup(_ALLOC_ID_, &xctx->inst[i].prop_ptr, prop_ptr);
+
+      set_inst_flags(&xctx->inst[i]);
+      dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
+               xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
+      xctx->instances++;
+    }
+    my_free(_ALLOC_ID_, &prop_ptr);
+}
+
+static void load_polygon(FILE *fd)
+{
+    const char *fill_ptr;
+    int i,c, j, points;
+    xPoly *ptr;
+    const char *dash;
+
+    dbg(3, ("load_polygon(): start\n"));
+    if(fscanf(fd, "%d %d",&c, &points)<2) {
+      info("WARNING: missing fields for POLYGON object, ignoring.\n");
+      read_line(fd, 0);
+      return;
+    }
+    if(c<0 || c>=cadlayers) {
+      info("WARNING: wrong layer number for POLYGON object, ignoring.\n");
+      read_line(fd, 0);
+      return;
+    }
+    check_polygon_storage(c);
+    i=xctx->polygons[c];
+    ptr=xctx->poly[c];
+    ptr[i].x=NULL;
+    ptr[i].y=NULL;
+    ptr[i].selected_point=NULL;
+    ptr[i].prop_ptr=NULL;
+    ptr[i].x = my_calloc(_ALLOC_ID_, points, sizeof(double));
+    ptr[i].y = my_calloc(_ALLOC_ID_, points, sizeof(double));
+    ptr[i].selected_point= my_calloc(_ALLOC_ID_, points, sizeof(unsigned short));
+    ptr[i].points=points;
+    ptr[i].sel=0;
+    for(j=0;j<points; ++j) {
+      if(fscanf(fd, "%lf %lf ",&(ptr[i].x[j]), &(ptr[i].y[j]))<2) {
+        info("WARNING: missing fields for POLYGON points, ignoring.\n");
+        my_free(_ALLOC_ID_, &ptr[i].x);
+        my_free(_ALLOC_ID_, &ptr[i].y);
+        my_free(_ALLOC_ID_, &ptr[i].selected_point);
+        read_line(fd, 0);
+        return;
+      }
+    }
+    load_ascii_string( &ptr[i].prop_ptr, fd);
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
+    else if( !strboolcmp(fill_ptr, "true") )
+      ptr[i].fill = 1;
+    else
+      ptr[i].fill = 0;
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    xctx->polygons[c]++;
+}
+
+static void load_arc(FILE *fd)
+{
+    int n,i,c;
+    xArc *ptr;
+    const char *dash, *fill_ptr;
+
+    dbg(3, ("load_arc(): start\n"));
+    n = fscanf(fd, "%d",&c);
+    if(n != 1 || c < 0 || c >= cadlayers) {
+      info("WARNING: wrong or missing layer number for ARC object, ignoring.\n");
+      read_line(fd, 0);
+      return;
+    }
+    check_arc_storage(c);
+    i=xctx->arcs[c];
+    ptr=xctx->arc[c];
+    if(fscanf(fd, "%lf %lf %lf %lf %lf ",&ptr[i].x, &ptr[i].y,
+           &ptr[i].r, &ptr[i].a, &ptr[i].b) < 5) {
+      info("WARNING:  missing fields for ARC object, ignoring\n");
+      read_line(fd, 0);
+      return;
+    }
+    ptr[i].prop_ptr=NULL;
+    ptr[i].sel=0;
+    load_ascii_string(&ptr[i].prop_ptr, fd);
+
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2; /* bit 1: solid fill (not stippled) */
+    else if( !strboolcmp(fill_ptr, "true") )
+      ptr[i].fill = 1;
+    else
+      ptr[i].fill = 0;
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    xctx->arcs[c]++;
+}
+
+static void load_box(FILE *fd)
+{
+    int i,n,c;
+    xRect *ptr;
+    const char *attr, *fill_ptr;
+
+    dbg(3, ("load_box(): start\n"));
+    n = fscanf(fd, "%d",&c);
+    if(n != 1 || c < 0 || c >= cadlayers) {
+      info("WARNING: wrong or missing layer number for xRECT object, ignoring.\n");
+      read_line(fd, 0);
+      return;
+    }
+    check_box_storage(c);
+    i=xctx->rects[c];
+    ptr=xctx->rect[c];
+    if(fscanf(fd, "%lf %lf %lf %lf ",&ptr[i].x1, &ptr[i].y1,
+       &ptr[i].x2, &ptr[i].y2) < 4) {
+      info("WARNING:  missing fields for xRECT object, ignoring\n");
+      read_line(fd, 0);
+      return;
+    }
+    RECTORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    ptr[i].extraptr=NULL;
+    ptr[i].prop_ptr=NULL;
+    ptr[i].sel=0;
+    load_ascii_string( &ptr[i].prop_ptr, fd);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    fill_ptr = get_tok_value(ptr[i].prop_ptr,"fill",0);
+    if( !strcmp(fill_ptr, "full") )
+      ptr[i].fill = 2;
+    else if( !strboolcmp(fill_ptr, "false") )
+      ptr[i].fill = 0;
+    else
+      ptr[i].fill = 1;
+    attr = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(attr, "")) {
+      int d = atoi(attr);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+
+    attr = get_tok_value(ptr[i].prop_ptr,"ellipse",0);
+    if(strcmp(attr, "")) {
+      int a;
+      int b;
+      if(sscanf(attr, "%d%*[ ,]%d", &a, &b) != 2) {
+        a = 0;
+        b = 360;
+      }
+      ptr[i].ellipse_a = a;
+      ptr[i].ellipse_b = b;
+    } else {
+      ptr[i].ellipse_a = -1;
+      ptr[i].ellipse_b = -1;
+    }
+
+    set_rect_flags(&xctx->rect[c][i]); /* set cached .flags bitmask from on attributes */
+    xctx->rects[c]++;
+}
+
+static void load_line(FILE *fd)
+{
+    int i,n, c;
+    xLine *ptr;
+    const char *dash;
+
+    dbg(3, ("load_line(): start\n"));
+    n = fscanf(fd, "%d",&c);
+    if(n != 1 || c < 0 || c >= cadlayers) {
+      info("WARNING: Wrong or missing layer number for LINE object, ignoring\n");
+      read_line(fd, 0);
+      return;
+    }
+    check_line_storage(c);
+    i=xctx->lines[c];
+    ptr=xctx->line[c];
+    if(fscanf(fd, "%lf %lf %lf %lf ",&ptr[i].x1, &ptr[i].y1, &ptr[i].x2, &ptr[i].y2) < 4) {
+      info("WARNING:  missing fields for LINE object, ignoring\n");
+      read_line(fd, 0);
+      return;
+    }
+    ORDER(ptr[i].x1, ptr[i].y1, ptr[i].x2, ptr[i].y2);
+    ptr[i].prop_ptr=NULL;
+    ptr[i].sel=0;
+    load_ascii_string( &ptr[i].prop_ptr, fd);
+    ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    dash = get_tok_value(ptr[i].prop_ptr,"dash",0);
+    if(strcmp(dash, "")) {
+      int d = atoi(dash);
+      ptr[i].dash = (short)(d >= 0 ? d : 0);
+    } else {
+      ptr[i].dash = 0;
+    }
+    xctx->lines[c]++;
+}
+
+static void read_xschem_file(FILE *fd)
+{
+  int i, found, endfile;
+  char name_embedded[PATH_MAX];
+  char tag[1];
+  int inst_cnt;
+  size_t ty=0;
+  char *ptr = NULL, *ptr2;
+
+  dbg(1, ("read_xschem_file(): start\n"));
+  inst_cnt = endfile = 0;
+  xctx->file_version[0] = '\0';
+  while(!endfile)
+  {
+    if(fscanf(fd," %c",tag)==EOF) break; /* space before %c --> eat white space */
+    switch(tag[0])
+    {
+     case 'v':
+      load_ascii_string(&xctx->version_string, fd);
+      if(xctx->version_string) {
+        my_snprintf(xctx->file_version, S(xctx->file_version), "%s",
+                    get_tok_value(xctx->version_string, "file_version", 0));
+
+
+        if((ptr2 = strstr(xctx->version_string, "xschem")) && (ptr2 - xctx->version_string < 50)) {
+          my_strdup2(_ALLOC_ID_, &ptr, subst_token(xctx->version_string, "xschem", NULL));
+        }
+        my_strdup2(_ALLOC_ID_, &ptr, subst_token(ptr, "version", NULL));
+        my_strdup2(_ALLOC_ID_, &ptr, subst_token(ptr, "file_version", NULL));
+
+        ptr2 = ptr;
+        while(*ptr2 == ' ' || *ptr2 =='\t') ptr2++; /* strip leading spaces */
+        if(*ptr2 == '\n') ptr2++; /* strip leading newline */
+        my_strdup2(_ALLOC_ID_, &xctx->header_text, ptr2);
+        my_free(_ALLOC_ID_,&ptr);
+      }
+      dbg(1, ("read_xschem_file(): file_version=%s\n", xctx->file_version));
+      break;
+     case '#':
+      read_line(fd, 1);
+      break;
+     case 'F': /* spectre global attribute */
+      load_ascii_string(&xctx->schspectreprop,fd);
+      break;
+     case 'E':
+      load_ascii_string(&xctx->schtedaxprop,fd);
+      break;
+     case 'S':
+      load_ascii_string(&xctx->schprop,fd);
+      break;
+     case 'V':
+      load_ascii_string(&xctx->schverilogprop,fd);
+      break;
+     case 'K':
+      load_ascii_string(&xctx->schsymbolprop,fd);
+      break;
+     case 'G':
+      load_ascii_string(&xctx->schvhdlprop,fd);
+      break;
+     case 'L':
+      load_line(fd);
+      break;
+     case 'P':
+      load_polygon(fd);
+      break;
+     case 'A':
+      load_arc(fd);
+      break;
+     case 'B':
+      load_box(fd);
+      break;
+     case 'T':
+      load_text(fd);
+      break;
+     case 'N':
+      load_wire(fd);
+      break;
+     case 'C':
+      load_inst(inst_cnt++, fd);
+      break;
+     case '[':
+      if(xctx->instances <= 0) {
+        dbg(0, ("read_xschem_file(): embedded symbol block with no preceding instance; skipping\n"));
+        read_record('[', fd, 0);
+        break;
+      }
+      found=0;
+      my_strdup(_ALLOC_ID_, &xctx->inst[xctx->instances-1].prop_ptr,
+                subst_token(xctx->inst[xctx->instances-1].prop_ptr, "embed", "true"));
+      if(xctx->inst[xctx->instances-1].name) {
+        my_snprintf(name_embedded, S(name_embedded), "%s/.xschem_embedded_%d_%s",
+                    tclgetvar("XSCHEM_TMP_DIR"), getpid(), get_cell_w_ext(xctx->inst[xctx->instances-1].name, 0));
+        for(i=0;i<xctx->symbols; ++i)
+        {
+         dbg(1, ("read_xschem_file(): sym[i].name=%s, name_embedded=%s\n", xctx->sym[i].name, name_embedded));
+         dbg(1, ("read_xschem_file(): inst[instances-1].name=%s\n", xctx->inst[xctx->instances-1].name));
+         /* symbol has already been loaded: skip [..] */
+         if(!xctx->x_strcmp(xctx->sym[i].name, xctx->inst[xctx->instances-1].name)) {
+           found=1; break;
+         }
+         /* if loading file coming back from embedded symbol delete temporary file */
+         /* symbol from this temp file has already been loaded in go_back() */
+         if(!xctx->x_strcmp(name_embedded, xctx->sym[i].name)) {
+           my_strdup2(_ALLOC_ID_, &xctx->sym[i].name, xctx->inst[xctx->instances-1].name);
+           xunlink(name_embedded);
+           found=1;break;
+         }
+        }
+        read_line(fd, 0); /* skip garbage after '[' */
+        if(!found) {
+          load_sym_def(xctx->inst[xctx->instances-1].name, fd, NULL);
+          found = 2;
+        }
+      }
+      if(found != 2) {
+        char *str;
+        int n;
+        while(1) { /* skip embedded [ ... ] */
+          str = read_line(fd, 1);
+          if(!str || !strncmp(str, "]", 1)) break;
+          n = fscanf(fd, " ");
+          (void)n; /* avoid compiler warnings if n unused. can not remove n since ignoring
+                    * fscanf return value yields another warning */
+        }
+      }
+      break;
+     default:
+      if( tag[0] == '{' ) ungetc(tag[0], fd);
+      read_record(tag[0], fd, 0);
+      break;
+    }
+    read_line(fd, 0); /* discard any remaining characters till (but not including) newline */
+
+    if(xctx->schvhdlprop) {
+      char *str = xctx->sch[xctx->currsch];
+      get_tok_value(xctx->schvhdlprop, "type",0);
+      ty = xctx->tok_size;
+      if(!xctx->schsymbolprop && ty && !strcmp(str + strlen(str) - 4,".sym")) {
+        str = xctx->schsymbolprop;
+        xctx->schsymbolprop = xctx->schvhdlprop;
+        xctx->schvhdlprop = str;
+      }
+    }
+    if(!xctx->file_version[0]) {
+      my_snprintf(xctx->file_version, S(xctx->file_version), "1.0");
+      dbg(1, ("read_xschem_file(): no file_version, assuming file_version=%s\n", xctx->file_version));
+    }
+  }
+  int_hash_free(&xctx->floater_inst_table);
+}
+
+void load_ascii_string(char **ptr, FILE *fd)
+{
+ int c, escape=0;
+ int i=0, begin=0;
+ char *str=NULL;
+ int strlength=0;
+
+ for(;;)
+ {
+  if(i+5>strlength) my_realloc(_ALLOC_ID_, &str,(strlength+=CADCHUNKALLOC));
+  c=fgetc(fd);
+  if (c=='\r') continue;
+  if(c==EOF) {
+    info("EOF reached, malformed {...} string input, missing close brace\n");
+    my_free(_ALLOC_ID_, ptr);
+    my_free(_ALLOC_ID_, &str);
+    return;
+  }
+  if(begin) {
+    if(!escape) {
+      if(c=='}') {
+        str[i]='\0';
+        break;
+      }
+      if(c=='\\') {
+        escape=1;
+        continue;
+      }
+    }
+    str[i]=(char)c;
+    escape = 0;
+    ++i;
+  } else if(c=='{') begin=1;
+ }
+ dbg(2, ("load_ascii_string(): string read=%s\n",str? str:"<NULL>"));
+ my_strdup(_ALLOC_ID_, ptr, str);
+ dbg(2, ("load_ascii_string(): loaded %s\n",*ptr? *ptr:"<NULL>"));
+ my_free(_ALLOC_ID_, &str);
+}
+
+void make_symbol(void)
+{
+ char name[1024]; /* overflow safe 20161122 */
+
+ if( strcmp(xctx->sch[xctx->currsch],"") )
+ {
+  my_snprintf(name, S(name), "make_symbol {%s}", xctx->sch[xctx->currsch] );
+  dbg(1, ("make_symbol(): making symbol: name=%s\n", name));
+  tcleval(name);
+ }
+
+}
+
+#endif
+
 static void make_schematic(const char *schname)
 {
   FILE *fd=NULL;
@@ -3962,8 +4535,6 @@ int save_schematic(const char *schname, int fast) /* 20171020 added return value
   if(!schname || !strcmp(schname, "")) return 0;
 #ifdef XSCHEM_HAS_ROOM
   if(xctx->room_document || is_room_document(schname)) return room_save(schname, fast);
-#else
-  if(is_room_document(schname)) { info("ROOM support is disabled in this build\n"); return 0; }
 #endif
 
 
@@ -3999,7 +4570,11 @@ int save_schematic(const char *schname, int fast) /* 20171020 added return value
   rects = xctx->rects[PINLAYER];
   rect = xctx->rect[PINLAYER];
   sort_symbol_pins(rect, rects, schname);
+  #ifdef XSCHEM_HAS_ROOM
   write_xschem_file(fd, 0);
+#else
+  write_xschem_file(fd);
+#endif
   fclose(fd);
   /* update time stamp */
   if(!stat(schname, &buf)) {
@@ -4089,8 +4664,6 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
     if(!room) return 0;
     if(reset_undo) { xctx->currsch = 0; remove_symbols(); }
   }
-#else
-  if(is_room_document(fname)) { info("ROOM support is disabled in this build\n"); return 0; }
 #endif
 
   xctx->prep_hi_structs=0;
@@ -4181,11 +4754,11 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
       } else fd = NULL;
     }
     else fd=my_fopen(name,fopen_read_mode);
-    if( fd == NULL
 #ifdef XSCHEM_HAS_ROOM
-        && !room
+    if( fd == NULL && !room) {
+#else
+    if( fd == NULL) {
 #endif
-    ) {
       size_t len;
       ret = 0;
       if(alert) {
@@ -4216,21 +4789,25 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
         int_hash_free(&xctx->floater_inst_table);
       } else
 #endif
+#ifdef XSCHEM_HAS_ROOM
       {
-        read_xschem_file(fd);
-        if(generator) pclose(fd);
-        else fclose(fd); /* 20150326 moved before load symbols */
+#endif
+      read_xschem_file(fd);
+      if(generator) pclose(fd);
+      else fclose(fd); /* 20150326 moved before load symbols */
+#ifdef XSCHEM_HAS_ROOM
       }
+#endif
       if(reset_undo) set_modify(0);
       dbg(2, ("load_schematic(): loaded file:wire=%d inst=%d\n",xctx->wires , xctx->instances));
       if(load_symbols) link_symbols_to_instances(-1);
       if(reset_undo) {
         tclvareval("is_xschem_file {", xctx->sch[xctx->currsch], "}", NULL);
-        if(!strcmp(tclresult(), "SYMBOL") || (xctx->instances == 0
 #ifdef XSCHEM_HAS_ROOM
-            && !room
+        if(!strcmp(tclresult(), "SYMBOL") || (xctx->instances == 0 && !room)) {
+#else
+        if(!strcmp(tclresult(), "SYMBOL") || xctx->instances == 0) {
 #endif
-          )) {
           if(xctx->netlist_type != CAD_SYMBOL_ATTRS) xctx->save_netlist_type = xctx->netlist_type;
           xctx->netlist_type = CAD_SYMBOL_ATTRS;
           set_tcl_netlist_type(xctx);
@@ -4303,7 +4880,11 @@ static void write_current_schematic_to_fp(FILE *fd)
   rects = xctx->rects[PINLAYER];
   rect = xctx->rect[PINLAYER];
   sort_symbol_pins(rect, rects, xctx->sch[xctx->currsch] ? xctx->sch[xctx->currsch] : "buffer");
+  #ifdef XSCHEM_HAS_ROOM
   write_xschem_file(fd, 0);
+#else
+  write_xschem_file(fd);
+#endif
 }
 
 /* Load legacy schematic/symbol text records from memory. */
@@ -4618,7 +5199,7 @@ void push_undo(int what)
 #ifdef XSCHEM_HAS_ROOM
     write_xschem_file(fd, xctx->room_document != NULL);
 #else
-    write_xschem_file(fd, 0);
+    write_xschem_file(fd);
 #endif
     close_undo_file(fd, pid);
   }
