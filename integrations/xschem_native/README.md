@@ -26,8 +26,16 @@ refused until the document is reloaded. Save sends every object's id; the adapte
 local ids to ROOM ids, so undo across saves restores the same ids. Cut and paste keeps ids
 within one document session: the clipboard gets a sidecar `.clipboard.sch.room_ids`, and a
 pasted object takes its clipboard id when no object in the drawing holds it (it was cut);
-otherwise, or in another document, it gets a new id. The adapter then restores what Xschem
+otherwise, or in another document, it gets a new id. If the sidecar cannot be written,
+saving is refused until reload, as for disk undo. The adapter then restores what Xschem
 did not show (other properties, newer-schema fields) for a returning id.
+
+## Nets on save
+
+Save first resolves net names the way the netlister does, so every wire carries the name
+Xschem shows (the saved ROOM net name does not depend on a netlist run). It also stages each
+instance's pin points: the adapter keeps a net's id and signal type through the pins and
+wires it shares with the earlier net, never through points where an old wire only ended.
 
 ## Refused
 
@@ -67,6 +75,7 @@ python3 integrations/xschem_native/structural.py --root "$P" --variant $V
 python3 integrations/xschem_native/demo.py --root "$P" --variant $V
 python3 integrations/xschem_native/roundtrip.py --root "$P" --variant $V
 python3 integrations/xschem_native/large.py --root "$P" --variant $V [--existing file.room ...]
+python3 integrations/xschem_native/nets.py --root "$P" --variant $V
 integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
 ```
 
@@ -84,10 +93,16 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
   designs ROOM refuses to open are listed with the reason.
 - `demo.py`: original `.sch` versus direct ROOM netlist, a parameter edit with save and
   reopen, a refused header edit, exactly one changed object, no `.sch`/`.sym` files.
+- `nets.py`: net ids and types through Xschem edits on `fixtures/two_rails.sch` (VDD power):
+  a pin moved from VDD to OUT (also OUT ground), VDD deleted and its pin tied to OUT, a stub
+  left on a pin, a stub on a pin of a VDD deleted earlier, another tool's net on a junction
+  beside an unrelated edit; on `cmos_inv`, the saved name after joining D and `#net2` without
+  netlisting, and a refused save after the clipboard id file could not be written.
 - `blockers.tcl` (run with `REVIEW_FILE`): undo after a saved move in both undo backends,
   and exact quotes, backslashes and braces.
 - `isolation-check.sh`: every C source differing from `f97e81c` preprocesses identically
   without `XSCHEM_HAS_ROOM`, and the make flags match, also with `ROOM_PREFIX` only in the
   environment.
-- `room_probe.cpp` is the helper `structural.py` compiles: it builds the fixture and prints
-  hashes of everything outside schematic views plus schematic object ids.
+- `room_probe.cpp` is the helper `structural.py` and `nets.py` compile: it builds fixtures,
+  prints hashes of everything outside schematic views plus schematic object ids, prints nets,
+  and sets net types or adds wire-less nets as another tool would.

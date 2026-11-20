@@ -1,7 +1,10 @@
-// Test helper for structural.py.
+// Test helper for structural.py and nets.py.
 //   room_probe make <in.sch> <out.room>  convert with ids, then add a layout view and another cell
 //   room_probe regions <file.room>       SHA-256 of every raw cell content except schematic
 //                                        views, and every schematic object id
+//   room_probe nets <file.room>          every schematic net: id, name, type, term points
+//   room_probe settype <file.room> <net> <type>          set a net's signal type, as another tool
+//   room_probe addnet <file.room> <name> <type> <x,y>... add a net without wires, as another tool
 #include "database.h"
 #include "serialization.h"
 #include "xschem_importer.h"
@@ -11,6 +14,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <set>
 #include <sstream>
 
 namespace {
@@ -76,6 +80,38 @@ int regions(const std::string &path)
     }
     return 0;
 }
+// The single schematic view of a file written by make; edits are saved with the same storage.
+template<class F> int editNets(const std::string &path, F &&edit)
+{
+    auto db = room::Database::loadFromFile(path);
+    for (auto &cell : db.lib().cells()) if (auto *view = cell.findContent(room::ViewType::Schematic)) {
+        edit(view->block());
+        room::assignMissingObjectIds(view->block());
+    }
+    db.saveToFile(path, room::ViewType::Schematic);
+    return 0;
+}
+
+room::SigType sigType(const std::string &name)
+{
+    for (auto type : {room::SigType::Signal, room::SigType::Power, room::SigType::Ground, room::SigType::Clock})
+        if (room::sigTypeToString(type) == name) return type;
+    throw std::runtime_error("Unknown signal type " + name);
+}
+
+int nets(const std::string &path)
+{
+    const auto db = room::Database::loadFromFile(path);
+    for (const auto &cell : db.lib().cells()) if (const auto *view = cell.findContent(room::ViewType::Schematic))
+        for (const auto &n : view->block().nets()) {
+            std::set<std::pair<int64_t, int64_t>> points;
+            for (const auto &t : n.terms()) points.insert({t.position().x / 1000, t.position().y / 1000});
+            std::cout << "net " << n.id() << " " << n.name() << " " << room::sigTypeToString(n.sigType());
+            for (const auto &[x, y] : points) std::cout << " " << x << "," << y;
+            std::cout << '\n';
+        }
+    return 0;
+}
 } // namespace
 
 int main(int argc, char **argv)
@@ -84,7 +120,22 @@ int main(int argc, char **argv)
         const std::string mode = argc > 1 ? argv[1] : "";
         if (mode == "make" && argc == 4) return make(argv[2], argv[3]);
         if (mode == "regions" && argc == 3) return regions(argv[2]);
-        std::cerr << "usage: room_probe make <in.sch> <out.room> | regions <file.room>\n";
+        if (mode == "nets" && argc == 3) return nets(argv[2]);
+        if (mode == "settype" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
+            for (auto &n : block.nets()) if (n.name() == argv[3]) { n.setSigType(sigType(argv[4])); return; }
+            throw std::runtime_error(std::string("No net ") + argv[3]);
+        });
+        if (mode == "addnet" && argc >= 6) return editNets(argv[2], [&](room::Block &block) {
+            room::Net net(argv[3], sigType(argv[4]));
+            for (int i = 5; i < argc; ++i) {
+                const std::string point = argv[i];
+                const auto comma = point.find(',');
+                net.terms().emplace_back(argv[3], 0, room::Point{std::stoll(point.substr(0, comma)) * 1000, std::stoll(point.substr(comma + 1)) * 1000});
+            }
+            block.nets().push_back(net);
+        });
+        std::cerr << "usage: room_probe make <in.sch> <out.room> | regions|nets <file.room> | settype <file.room> <net> <type>"
+                     " | addnet <file.room> <name> <type> <x,y>...\n";
     } catch (const std::exception &e) { std::cerr << e.what() << '\n'; }
     return 2;
 }
