@@ -4,7 +4,8 @@ Private, opt-in, Linux. Xschem opens a flat schematic cell from a `.room` file a
 freely: add, delete, move, rotate/flip, rename and copy instances, change symbols, add,
 delete and move wires, edit labels, texts, lines, boxes, arcs and polygons, undo, then
 save. Other views (layout etc.), other cells and fields Xschem does not know are kept.
-The Room adapter README describes the save contract. Independent review is pending.
+The Room adapter README describes the save contract. Review 3 findings and fixes:
+`review3/REVIEW.md`, `review3/FIXES.md` in the workspace.
 
 `file.room` opens the sole schematic cell. With several, it selects `cell` when the file is
 named `cell.schematic.room`; otherwise it refuses and lists cell names. Instances use the
@@ -29,8 +30,12 @@ did not show (other properties, newer-schema fields) for a returning id.
 ## Refused
 
 Changing schematic properties (version header, G/K/V/S/E/F), Save As, new ROOM files,
-JSON saves, hierarchy, ROOM-local/embedded/generated symbols, and anything the adapter
-cannot reopen exactly. A refused save keeps the editor dirty and the file unchanged.
+JSON saves, read-only or hard-linked files, hierarchy, ROOM-local/embedded/generated
+symbols, wires joining nets of different signal types, and anything the adapter cannot
+reopen exactly. A refused save keeps the editor dirty and the file unchanged, prints the
+reason, and with a display also shows it in a dialog. For Open, close and other flows that
+ask "Save file?", a refused save counts as Cancel, so the edits stay. `xschem save` and
+`xschem saveas` return a Tcl error.
 
 ## Build
 
@@ -49,8 +54,8 @@ cd "$P/build/$V/xschem-src"
 make -j16 ROOM_PREFIX="$P/install/$V/room" && make install ROOM_PREFIX="$P/install/$V/room"
 ```
 
-`ROOM_PREFIX` is a make-time switch; without it no ROOM header or library is used and the
-build preprocesses identically to upstream `f97e81c`.
+`ROOM_PREFIX` is a make command-line switch (the environment is ignored); without it no
+ROOM header or library is used and the build preprocesses identically to upstream `f97e81c`.
 
 ## Checks
 
@@ -58,18 +63,24 @@ build preprocesses identically to upstream `f97e81c`.
 ctest --test-dir "$P/build/$V/room" --output-on-failure
 python3 integrations/xschem_native/structural.py --root "$P" --variant $V
 python3 integrations/xschem_native/demo.py --root "$P" --variant $V
+python3 integrations/xschem_native/roundtrip.py --root "$P" --variant $V
 integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
 ```
 
 - `structural.py`: for each edit scenario on converted `cmos_inv` plus a layout view and a
   second cell, Xschem's SPICE netlist right before save must equal the netlist a new Xschem
   process writes from the saved file; layout and the other cell stay byte-identical in the
-  raw message; ids stay unique and instances keep theirs. Also a refused header edit.
+  raw message; ids stay unique and instances keep theirs (also through cut and paste). Also
+  refusal flows: header edit, refused save then Open, Ctrl+S dialog, Save As, read-only file.
+- `roundtrip.py`: for each fixture and bundled example, the netlist from the `.sch` equals the
+  netlist from the same design opened as `.room` (anonymous `netN` renamed bijectively);
+  designs ROOM refuses to open are listed with the reason.
 - `demo.py`: original `.sch` versus direct ROOM netlist, a parameter edit with save and
   reopen, a refused header edit, exactly one changed object, no `.sch`/`.sym` files.
 - `blockers.tcl` (run with `REVIEW_FILE`): undo after a saved move in both undo backends,
   and exact quotes, backslashes and braces.
 - `isolation-check.sh`: every C source differing from `f97e81c` preprocesses identically
-  without `XSCHEM_HAS_ROOM`, and the make flags match.
+  without `XSCHEM_HAS_ROOM`, and the make flags match, also with `ROOM_PREFIX` only in the
+  environment.
 - `room_probe.cpp` is the helper `structural.py` compiles: it builds the fixture and prints
   hashes of everything outside schematic views plus schematic object ids.
