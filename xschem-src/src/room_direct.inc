@@ -404,6 +404,9 @@ static int room_save_checked(const char *name, int fast)
     my_free(_ALLOC_ID_, &t); my_free(_ALLOC_ID_, &a);
     if(!ok) return 0;
   }
+  /* Resolve net names as the netlister does, so wires carry the names Xschem shows. */
+  xctx->prep_net_structs = xctx->prep_hi_structs = 0;
+  prepare_netlist_structs(0);
   if(!rx_begin(xctx->room_document, &error)) return room_failure(error, "Cannot stage ROOM");
   my_mstrcat(_ALLOC_ID_, &header, "xschem version=",
       get_tok_value(xctx->version_string, "version", 0), " file_version=", xctx->file_version,
