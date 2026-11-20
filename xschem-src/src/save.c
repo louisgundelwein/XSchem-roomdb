@@ -4227,8 +4227,8 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
       dbg(1, ("load_schematic(): reading file: %s\n", name));
 #ifdef XSCHEM_HAS_ROOM
       if(room) {
-        int install = 1; rx_error *error = NULL;
-        if(!rx_read(room, room_string(""), room_receive, &install, &error)) {
+        rx_error *error = NULL;
+        if(!rx_read(room, room_string(""), room_install_record, NULL, &error)) {
           rx_close(room); return room_failure(error, "ROOM installation failed");
         }
         int_hash_free(&xctx->floater_inst_table);

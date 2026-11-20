@@ -1978,4 +1978,5 @@ extern int win_regexec(const char *options, const char *pattern, const char *nam
 #ifdef XSCHEM_HAS_ROOM
 extern int is_room_document(const char *name);
 extern uint64_t room_new_id(void);
+extern int room_save_current(int fast);
 #endif

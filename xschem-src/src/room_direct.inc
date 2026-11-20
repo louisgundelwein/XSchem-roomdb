@@ -290,49 +290,56 @@ static int room_failure(rx_error *error, const char *message)
   return 0;
 }
 
-/* First pass validates external symbols and unsupported cases before clearing the drawing. */
-static int room_receive(void *user, const rx_record *r)
+/* Open check, before the drawing is cleared: layers exist, symbols are flat external .sym files. */
+static int room_check_record(void *user, const rx_record *r)
 {
-  int install = *(int *)user, ok = 1;
+  int ok = 1;
+  char *text = room_decode(r->text), *attrs = room_decode(r->attributes);
+  (void)user;
+  if(strchr("LBAP", r->kind) && r->layer >= cadlayers) {
+    room_failure(NULL, "ROOM object uses an unavailable Xschem layer"); ok = 0;
+  } else if(r->kind == 'C') {
+    struct stat st; char *type = NULL;
+    if(is_generator(text) || stat(abs_sym_path(text, ""), &st) || !S_ISREG(st.st_mode)) {
+      info("ROOM symbol: %s\n", text);
+      room_failure(NULL, "ROOM requires an existing external .sym; generators and ROOM-only symbols are unsupported"); ok = 0;
+    } else {
+      get_sym_type(text, &type, NULL, NULL, NULL);
+      if(!type || !type[0] || !strcmp(type, "subcircuit")) {
+        room_failure(NULL, "ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported"); ok = 0;
+      }
+      my_free(_ALLOC_ID_, &type);
+    }
+    if(!strcmp(get_tok_value(attrs, "embed", 0), "true")) {
+      room_failure(NULL, "Embedded symbols are unsupported for ROOM"); ok = 0;
+    }
+  }
+  my_free(_ALLOC_ID_, &text); my_free(_ALLOC_ID_, &attrs); return ok;
+}
+
+/* Install one checked record into the cleared drawing. */
+static int room_install_record(void *user, const rx_record *r)
+{
+  int ok = 1;
   char *text = room_decode(r->text), *attrs = room_decode(r->attributes);
   const double *v = r->values;
-  if(!install) {
-    if(strchr("LBAP", r->kind) && r->layer >= cadlayers) {
-      room_failure(NULL, "ROOM object uses an unavailable Xschem layer"); ok = 0;
-    } else if(r->kind == 'C') {
-      struct stat st; char *type = NULL;
-      if(is_generator(text) || stat(abs_sym_path(text, ""), &st) || !S_ISREG(st.st_mode)) {
-        info("ROOM symbol: %s\n", text);
-        room_failure(NULL, "ROOM requires an existing external .sym; generators and ROOM-only symbols are unsupported"); ok = 0;
-      } else {
-        get_sym_type(text, &type, NULL, NULL, NULL);
-        if(!type || !type[0] || !strcmp(type, "subcircuit")) {
-          room_failure(NULL, "ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported"); ok = 0;
-        }
-        my_free(_ALLOC_ID_, &type);
-      }
-      if(!strcmp(get_tok_value(attrs, "embed", 0), "true")) {
-        room_failure(NULL, "Embedded symbols are unsupported for ROOM"); ok = 0;
-      }
-    }
-  } else {
-    switch(r->kind) {
-    case 'v': set_version_string(attrs); break;
-    case 'G': my_strdup2(_ALLOC_ID_, &xctx->schvhdlprop, attrs); break;
-    case 'K': my_strdup2(_ALLOC_ID_, &xctx->schsymbolprop, attrs); break;
-    case 'V': my_strdup2(_ALLOC_ID_, &xctx->schverilogprop, attrs); break;
-    case 'S': my_strdup2(_ALLOC_ID_, &xctx->schprop, attrs); break;
-    case 'E': my_strdup2(_ALLOC_ID_, &xctx->schtedaxprop, attrs); break;
-    case 'F': my_strdup2(_ALLOC_ID_, &xctx->schspectreprop, attrs); break;
-    case 'N': append_wire(v, attrs, r->id); break;
-    case 'L': append_line(r->layer, v, attrs, r->id); break;
-    case 'B': append_box(r->layer, v, attrs, r->id); break;
-    case 'A': append_arc(r->layer, v, attrs, r->id); break;
-    case 'P': append_polygon(r->layer, r->value_count / 2, v, attrs, r->id); break;
-    case 'T': append_text(v, r->rotation, r->flip, text, attrs, r->id); break;
-    case 'C': append_inst(v, r->rotation, r->flip, text, attrs, r->id); break;
-    default: room_failure(NULL, "Unsupported ROOM object"); ok = 0;
-    }
+  (void)user;
+  switch(r->kind) {
+  case 'v': set_version_string(attrs); break;
+  case 'G': my_strdup2(_ALLOC_ID_, &xctx->schvhdlprop, attrs); break;
+  case 'K': my_strdup2(_ALLOC_ID_, &xctx->schsymbolprop, attrs); break;
+  case 'V': my_strdup2(_ALLOC_ID_, &xctx->schverilogprop, attrs); break;
+  case 'S': my_strdup2(_ALLOC_ID_, &xctx->schprop, attrs); break;
+  case 'E': my_strdup2(_ALLOC_ID_, &xctx->schtedaxprop, attrs); break;
+  case 'F': my_strdup2(_ALLOC_ID_, &xctx->schspectreprop, attrs); break;
+  case 'N': append_wire(v, attrs, r->id); break;
+  case 'L': append_line(r->layer, v, attrs, r->id); break;
+  case 'B': append_box(r->layer, v, attrs, r->id); break;
+  case 'A': append_arc(r->layer, v, attrs, r->id); break;
+  case 'P': append_polygon(r->layer, r->value_count / 2, v, attrs, r->id); break;
+  case 'T': append_text(v, r->rotation, r->flip, text, attrs, r->id); break;
+  case 'C': append_inst(v, r->rotation, r->flip, text, attrs, r->id); break;
+  default: room_failure(NULL, "Unsupported ROOM object"); ok = 0;
   }
   my_free(_ALLOC_ID_, &text); my_free(_ALLOC_ID_, &attrs); return ok;
 }
@@ -340,7 +347,7 @@ static int room_receive(void *user, const rx_record *r)
 static rx_document *room_prepare(const char *path)
 {
   rx_document *doc = NULL; rx_error *error = NULL;
-  int install = 0; Tcl_CmdInfo command;
+  Tcl_CmdInfo command;
   Tcl_UnsetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
   if(Tcl_GetCommandInfo(interp, "room_ensure_loaded", &command)) {
     room_failure(NULL, "Native ROOM and legacy room.tcl cannot run together; use a clean rcfile"); return NULL;
@@ -348,7 +355,7 @@ static rx_document *room_prepare(const char *path)
   if(!rx_open(room_string(path), &doc, &error)) {
     room_failure(error, "Cannot open ROOM"); return NULL;
   }
-  if(!rx_read(doc, room_string(""), room_receive, &install, &error)) {
+  if(!rx_read(doc, room_string(""), room_check_record, NULL, &error)) {
     room_failure(error, "Cannot load ROOM (see symbol diagnostic above)"); rx_close(doc); return NULL;
   }
   return doc;
@@ -366,7 +373,7 @@ static int room_emit(char kind, int layer, int rotation, int flip, const double 
   return ok ? 1 : room_failure(error, "Cannot stage ROOM object");
 }
 
-static int room_save(const char *name, int fast)
+static int room_save_checked(const char *name, int fast)
 {
   int c, i, j; rx_error *error = NULL; struct stat st;
   char *header = NULL;
@@ -376,11 +383,10 @@ static int room_save(const char *name, int fast)
   if(xctx->room_ids_lost)
     return room_failure(NULL, "ROOM object ids could not be restored by a disk undo; reload the document before saving");
   for(i = 0; i < xctx->instances; ++i) {
-    int check = 0;
     char *t = room_encode(xctx->inst[i].name), *a = room_encode(xctx->inst[i].prop_ptr);
     double v[] = {xctx->inst[i].x0, xctx->inst[i].y0};
     rx_record r = {'C', 0, xctx->inst[i].rot, xctx->inst[i].flip, v, 2, room_string(t), room_string(a)};
-    int ok = room_receive(&check, &r);
+    int ok = room_check_record(NULL, &r);
     my_free(_ALLOC_ID_, &t); my_free(_ALLOC_ID_, &a);
     if(!ok) return 0;
   }
@@ -437,6 +443,35 @@ static int room_save(const char *name, int fast)
   set_modify(fast ? 2 : 0);
   Tcl_UnsetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
   return 1;
+}
+
+/* Save the open ROOM document. A refusal prints its reason and, with a display, also shows it
+ * in a dialog the way upstream reports a failed save (without blocking scripts). */
+static int room_save(const char *name, int fast)
+{
+  int ok = room_save_checked(name, fast);
+  if(!ok && has_x) {
+    Tcl_Obj *message = Tcl_GetVar2Ex(interp, "room_native_error", NULL, TCL_GLOBAL_ONLY), *alert;
+    if(!message) message = Tcl_NewStringObj("ROOM save failed", -1);
+    alert = Tcl_NewListObj(0, NULL);
+    Tcl_IncrRefCount(message); Tcl_IncrRefCount(alert);
+    Tcl_ListObjAppendElement(interp, alert, Tcl_NewStringObj("alert_", -1));
+    Tcl_ListObjAppendElement(interp, alert, message);
+    Tcl_ListObjAppendElement(interp, alert, Tcl_NewStringObj("", -1));
+    Tcl_ListObjAppendElement(interp, alert, Tcl_NewIntObj(1)); /* nowait */
+    Tcl_EvalObjEx(interp, alert, TCL_EVAL_GLOBAL);
+    Tcl_SetObjResult(interp, message);
+    Tcl_DecrRefCount(alert); Tcl_DecrRefCount(message);
+  }
+  return ok;
+}
+
+/* save() in ROOM builds: a refused ROOM save keeps the edits, so it returns -1 and callers stop
+ * as on Cancel; 0 would make them go on as on "No" and throw the edits away. */
+int room_save_current(int fast)
+{
+  int ok = save_schematic(xctx->sch[xctx->currsch], fast);
+  return ok || !(xctx->room_document || is_room_document(xctx->sch[xctx->currsch])) ? ok : -1;
 }
 
 /* Disk undo keeps object ids in undo<n>.room_ids next to undo<n>, in staging order. */

@@ -69,6 +69,40 @@ REFUSALS = [
     ('schematic header property', 'xschem set schprop {** changed}\nxschem set_modify 1\n'),
 ]
 
+# Refusal flows: each must leave the file byte-identical and print its own PASS line.
+FLOWS = [
+    ('refused save then open keeps the edits', '''
+proc ask_save {args} { return yes }
+xschem setprop instance R1 value 999
+xschem set schprop {** header edit}
+xschem set_modify 1
+catch {xschem load -gui $::env(OTHER)}
+if {[file tail [xschem get schname]] ne [file tail $::env(DOC)]} { error "switched to [xschem get schname]" }
+if {![xschem get modified] || [xschem getprop instance R1 value] ne "999"} { error "edits discarded" }
+puts "PASS refused save then Open: Open cancelled, edits and dirty flag kept"
+'''),
+    ('refused ctrl-s shows a dialog', '''
+proc ask_save {args} { return yes }
+proc alert_ {args} { set ::alerted [lindex $args 0] }
+xschem set schprop {** header edit}
+xschem set_modify 1
+xschem callback [xschem get current_win_path] 2 100 100 115 0 0 4
+update
+if {![info exists ::alerted] || ![string match "*cannot be saved*" $::alerted]} { error "no dialog for refused Ctrl+S" }
+if {![xschem get modified]} { error "editor lost its dirty state" }
+puts "PASS refused Ctrl+S shows dialog: [string range $::alerted 0 60]..."
+'''),
+]
+
+FLOW_WRAPPER = '''if {[catch {
+%s
+} message options]} {
+  puts stderr "ERR $message"
+  exit 1
+}
+exit 0
+'''
+
 WRAPPER = '''proc must_save {} {
   xschem save
   if {[info exists ::room_native_error]} { error $::room_native_error }
@@ -198,7 +232,20 @@ set keep_symbols 1
         reason = next(line for line in out.splitlines() if line.startswith('REFUSED'))
         print(f'PASS refuse {name}: file byte-identical, editor still dirty; {reason[:160]}')
         passed += 1
-    print(f'{passed}/{len(SCENARIOS) + len(REFUSALS)} PASS; artifacts: {work}')
+    for name, body in FLOWS:
+        case = work / ('flow-' + name.replace(' ', '-'))
+        case.mkdir()
+        document = case / 'cmos_inv.room'
+        shutil.copy(fixture, document)
+        shutil.copy(source, case / 'other.sch')
+        script = case / 'flow.tcl'
+        script.write_text(FLOW_WRAPPER % body)
+        out = run(xschem + ['--script', script, document], dict(env, DOC=str(document), OTHER=str(case / 'other.sch')), case)
+        if document.read_bytes() != fixture.read_bytes():
+            raise RuntimeError(f'{name}: file changed')
+        print(next(line for line in out.splitlines() if line.startswith('PASS')) + '; file byte-identical')
+        passed += 1
+    print(f'{passed}/{len(SCENARIOS) + len(REFUSALS) + len(FLOWS)} PASS; artifacts: {work}')
 
 
 if __name__ == '__main__':
