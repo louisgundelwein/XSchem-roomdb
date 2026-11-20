@@ -111,6 +111,12 @@ puts "PASS read-only .room refuses save: [string range $diagnostic 0 40]..."
 '''),
 ]
 
+BAD_AT_START = '''
+if {![info exists ::room_native_error]} { error "no error for the unreadable file" }
+xschem wire 0 0 100 0
+puts "PASS unreadable .room at start-up: [string range $::room_native_error 0 30]...; then an edit works in [xschem get current_name]"
+'''
+
 FLOW_WRAPPER = '''if {[catch {
 %s
 } message options]} {
@@ -262,7 +268,19 @@ set keep_symbols 1
             raise RuntimeError(f'{name}: file changed')
         print(next(line for line in out.splitlines() if line.startswith('PASS')) + '; file byte-identical')
         passed += 1
-    print(f'{passed}/{len(SCENARIOS) + len(REFUSALS) + len(FLOWS)} PASS; artifacts: {work}')
+    # A .room that cannot be opened at start-up: error shown, editing afterwards works, file untouched.
+    case = work / 'bad-at-start'
+    case.mkdir()
+    document = case / 'bad.room'
+    broken = fixture.read_bytes()[:2000]
+    document.write_bytes(broken)
+    (case / 'flow.tcl').write_text(FLOW_WRAPPER % BAD_AT_START)
+    out = run(xschem + ['--script', case / 'flow.tcl', document], env, case)
+    if document.read_bytes() != broken:
+        raise RuntimeError('unreadable .room at start-up: file changed')
+    print(next(line for line in out.splitlines() if line.startswith('PASS')) + '; file byte-identical')
+    passed += 1
+    print(f'{passed}/{len(SCENARIOS) + len(REFUSALS) + len(FLOWS) + 1} PASS; artifacts: {work}')
 
 
 if __name__ == '__main__':
