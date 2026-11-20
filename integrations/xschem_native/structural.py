@@ -39,6 +39,7 @@ xschem unselect_all
 xschem paste 400 0
 ''', {}),
     ('edit text', 'xschem setprop text 1 txt_ptr {edited @symname}\n', {}),
+    ('move arc and polygon', 'xschem select arc 15 0\nxschem select poly 2 0\nxschem move_objects 20 -10\n', {}),
     ('add line and box', 'xschem set rectcolor 4\nxschem line 400 -400 500 -400\nxschem rect 400 -380 500 -340\n', {}),
     ('change parameter', 'xschem setprop instance R1 value 4.7k\n', {}),
     ('undo after save (memory undo)', '''
