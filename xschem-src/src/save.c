@@ -36,6 +36,13 @@ int is_room_document(const char *name)
   return n >= 5 && !strcmp(name + n - 5, ".room");
 }
 
+/* Editor-local ROOM id for an object created in this session (RX_LOCAL_ID, room_xschem.h). */
+uint64_t room_new_id(void)
+{
+  static uint64_t last;
+  return RX_LOCAL_ID | ++last;
+}
+
 #endif
 
 static void save_undo_freefunc(void **ptr)
@@ -3326,6 +3333,9 @@ static void load_text(FILE *fd)
   xctx->text[i].sel=0;
   load_ascii_string(&xctx->text[i].prop_ptr,fd);
   set_text_flags(&xctx->text[i]);
+#ifdef XSCHEM_HAS_ROOM
+  xctx->text[i].room_id = room_new_id();
+#endif
   xctx->texts++;
 }
 
@@ -3352,6 +3362,9 @@ static void load_wire(FILE *fd)
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
     set_wire_flags(&ptr[i]);
     ptr[i].node = NULL;
+#ifdef XSCHEM_HAS_ROOM
+    xctx->wire[i].room_id = room_new_id();
+#endif
     xctx->wires++;
 }
 
@@ -3399,6 +3412,9 @@ static void load_inst(int k, FILE *fd)
       set_inst_flags(&xctx->inst[i]);
       dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
                xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
+#ifdef XSCHEM_HAS_ROOM
+      xctx->inst[i].room_id = room_new_id();
+#endif
       xctx->instances++;
     }
     my_free(_ALLOC_ID_, &prop_ptr);
@@ -3460,6 +3476,9 @@ static void load_polygon(FILE *fd)
       ptr[i].dash = 0;
     }
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+#ifdef XSCHEM_HAS_ROOM
+    xctx->poly[c][i].room_id = room_new_id();
+#endif
     xctx->polygons[c]++;
 }
 
@@ -3504,6 +3523,9 @@ static void load_arc(FILE *fd)
       ptr[i].dash = 0;
     }
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+#ifdef XSCHEM_HAS_ROOM
+    xctx->arc[c][i].room_id = room_new_id();
+#endif
     xctx->arcs[c]++;
 }
 
@@ -3566,6 +3588,9 @@ static void load_box(FILE *fd)
     }
 
     set_rect_flags(&xctx->rect[c][i]); /* set cached .flags bitmask from on attributes */
+#ifdef XSCHEM_HAS_ROOM
+    xctx->rect[c][i].room_id = room_new_id();
+#endif
     xctx->rects[c]++;
 }
 
@@ -3602,6 +3627,9 @@ static void load_line(FILE *fd)
     } else {
       ptr[i].dash = 0;
     }
+#ifdef XSCHEM_HAS_ROOM
+    xctx->line[c][i].room_id = room_new_id();
+#endif
     xctx->lines[c]++;
 }
 
@@ -4249,6 +4277,7 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
 #ifdef XSCHEM_HAS_ROOM
   rx_close(xctx->room_document);
   xctx->room_document = room;
+  xctx->room_ids_lost = 0;
   my_free(_ALLOC_ID_, &xctx->room_path);
   if(room) my_strdup2(_ALLOC_ID_, &xctx->room_path, xctx->sch[xctx->currsch]);
 #endif
@@ -4421,6 +4450,10 @@ void delete_undo(void)
     for(i=0; i<MAX_UNDO; ++i) {
       my_snprintf(diff_name, S(diff_name), "%s/undo%d",xctx->undo_dirname, i);
       xunlink(diff_name);
+#ifdef XSCHEM_HAS_ROOM
+      my_snprintf(diff_name, S(diff_name), "%s/undo%d.room_ids",xctx->undo_dirname, i);
+      if(!access(diff_name, F_OK)) xunlink(diff_name);
+#endif
     }
     rmdir(xctx->undo_dirname);
   }
@@ -4616,6 +4649,9 @@ void push_undo(int what)
     room_preserve_versions = 0;
 #endif
     close_undo_file(fd, pid);
+#ifdef XSCHEM_HAS_ROOM
+    if(xctx->room_document) room_store_undo_ids(undo_index);
+#endif
   }
 
   if(what == 1 || what == 0) xctx->head_undo_ptr = xctx->cur_undo_ptr + 1;
@@ -4705,6 +4741,9 @@ void pop_undo(int redo, int set_modify_status)
   if((fd = open_read_undo_file(diff_name, &pid))) {
     read_xschem_file(fd);
     close_undo_file(fd, pid);
+#ifdef XSCHEM_HAS_ROOM
+    if(xctx->room_document) room_restore_undo_ids(undo_index);
+#endif
   }
 
   if(redo == 5) xctx->cur_undo_ptr++; /* restore undo stack pointer */

@@ -1,6 +1,6 @@
 /* Object construction for the typed ROOM bridge. */
 /* Append a parsed wire; for the typed ROOM loader. */
-static void append_wire(const double *values, const char *attributes)
+static void append_wire(const double *values, const char *attributes, uint64_t id)
 {
     int i;
     xWire *ptr;
@@ -21,11 +21,12 @@ static void append_wire(const double *values, const char *attributes)
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
     set_wire_flags(&ptr[i]);
     ptr[i].node = NULL;
+    ptr[i].room_id = id;
     xctx->wires++;
 }
 
 /* Append a parsed line; for the typed ROOM loader. */
-static void append_line(int c, const double *values, const char *attributes)
+static void append_line(int c, const double *values, const char *attributes, uint64_t id)
 {
     int i;
     xLine *ptr;
@@ -49,11 +50,12 @@ static void append_line(int c, const double *values, const char *attributes)
     } else {
       ptr[i].dash = 0;
     }
+    ptr[i].room_id = id;
     xctx->lines[c]++;
 }
 
 /* Append a parsed box; for the typed ROOM loader. */
-static void append_box(int c, const double *values, const char *attributes)
+static void append_box(int c, const double *values, const char *attributes, uint64_t id)
 {
     int i;
     xRect *ptr;
@@ -102,11 +104,12 @@ static void append_box(int c, const double *values, const char *attributes)
     }
 
     set_rect_flags(&xctx->rect[c][i]); /* set cached .flags bitmask from on attributes */
+    ptr[i].room_id = id;
     xctx->rects[c]++;
 }
 
 /* Append a parsed arc; for the typed ROOM loader. */
-static void append_arc(int c, const double *values, const char *attributes)
+static void append_arc(int c, const double *values, const char *attributes, uint64_t id)
 {
     int i;
     xArc *ptr;
@@ -138,11 +141,12 @@ static void append_arc(int c, const double *values, const char *attributes)
       ptr[i].dash = 0;
     }
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    ptr[i].room_id = id;
     xctx->arcs[c]++;
 }
 
 /* Append parsed text and initialize its cached rendering fields. */
-static void append_text(const double *v, int rotation, int flip, const char *text, const char *attributes)
+static void append_text(const double *v, int rotation, int flip, const char *text, const char *attributes, uint64_t id)
 {
   int i;
   check_text_storage(); i = xctx->texts;
@@ -158,11 +162,12 @@ static void append_text(const double *v, int rotation, int flip, const char *tex
   xctx->text[i].sel=0;
   my_strdup2(_ALLOC_ID_, &xctx->text[i].prop_ptr, attributes);
   set_text_flags(&xctx->text[i]);
+  xctx->text[i].room_id = id;
   xctx->texts++;
 }
 
 /* Append an instance without interactive placement or undo side effects. */
-static void append_inst(const double *v, int rotation, int flip, const char *name, const char *attributes)
+static void append_inst(const double *v, int rotation, int flip, const char *name, const char *attributes, uint64_t id)
 {
     int i = xctx->instances;
     check_inst_storage();
@@ -181,13 +186,14 @@ static void append_inst(const double *v, int rotation, int flip, const char *nam
       my_strdup(_ALLOC_ID_, &xctx->inst[i].prop_ptr, attributes);
 
       set_inst_flags(&xctx->inst[i]);
+      xctx->inst[i].room_id = id;
       dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
                xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
       xctx->instances++;
 }
 
 /* Append polygon values and initialize selection and style fields. */
-static void append_polygon(int c, int points, const double *v, const char *attributes)
+static void append_polygon(int c, int points, const double *v, const char *attributes, uint64_t id)
 {
     int j, i; xPoly *ptr;
     const char *fill_ptr, *dash;
@@ -213,6 +219,7 @@ static void append_polygon(int c, int points, const double *v, const char *attri
       ptr[i].dash = 0;
     }
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+    ptr[i].room_id = id;
     xctx->polygons[c]++;
 }
 
@@ -317,13 +324,13 @@ static int room_receive(void *user, const rx_record *r)
     case 'S': my_strdup2(_ALLOC_ID_, &xctx->schprop, attrs); break;
     case 'E': my_strdup2(_ALLOC_ID_, &xctx->schtedaxprop, attrs); break;
     case 'F': my_strdup2(_ALLOC_ID_, &xctx->schspectreprop, attrs); break;
-    case 'N': append_wire(v, attrs); break;
-    case 'L': append_line(r->layer, v, attrs); break;
-    case 'B': append_box(r->layer, v, attrs); break;
-    case 'A': append_arc(r->layer, v, attrs); break;
-    case 'P': append_polygon(r->layer, r->value_count / 2, v, attrs); break;
-    case 'T': append_text(v, r->rotation, r->flip, text, attrs); break;
-    case 'C': append_inst(v, r->rotation, r->flip, text, attrs); break;
+    case 'N': append_wire(v, attrs, r->id); break;
+    case 'L': append_line(r->layer, v, attrs, r->id); break;
+    case 'B': append_box(r->layer, v, attrs, r->id); break;
+    case 'A': append_arc(r->layer, v, attrs, r->id); break;
+    case 'P': append_polygon(r->layer, r->value_count / 2, v, attrs, r->id); break;
+    case 'T': append_text(v, r->rotation, r->flip, text, attrs, r->id); break;
+    case 'C': append_inst(v, r->rotation, r->flip, text, attrs, r->id); break;
     default: room_failure(NULL, "Unsupported ROOM object"); ok = 0;
     }
   }
@@ -349,11 +356,11 @@ static rx_document *room_prepare(const char *path)
 
 /* Capture only typed objects from xctx. Errors leave the document and dirty flag intact. */
 static int room_emit(char kind, int layer, int rotation, int flip, const double *v, size_t n,
-                     const char *text, const char *attributes)
+                     const char *text, const char *attributes, uint64_t id)
 {
   rx_error *error = NULL;
   char *t = room_encode(text), *a = room_encode(attributes);
-  rx_record r = {kind, layer, rotation, flip, v, n, room_string(t), room_string(a)};
+  rx_record r = {kind, layer, rotation, flip, v, n, room_string(t), room_string(a), id};
   int ok = rx_append(xctx->room_document, &r, &error);
   my_free(_ALLOC_ID_, &t); my_free(_ALLOC_ID_, &a);
   return ok ? 1 : room_failure(error, "Cannot stage ROOM object");
@@ -366,6 +373,8 @@ static int room_save(const char *name, int fast)
   const char *current = xctx->sch[xctx->currsch];
   if(!xctx->room_document || !current || strcmp(name, current) || strcmp(name, xctx->room_path))
     return room_failure(NULL, "ROOM Save As and creation are unsupported; save to the open ROOM document");
+  if(xctx->room_ids_lost)
+    return room_failure(NULL, "ROOM object ids could not be restored by a disk undo; reload the document before saving");
   for(i = 0; i < xctx->instances; ++i) {
     int check = 0;
     char *t = room_encode(xctx->inst[i].name), *a = room_encode(xctx->inst[i].prop_ptr);
@@ -379,47 +388,47 @@ static int room_save(const char *name, int fast)
   my_mstrcat(_ALLOC_ID_, &header, "xschem version=",
       get_tok_value(xctx->version_string, "version", 0), " file_version=", xctx->file_version,
       xctx->header_text && xctx->header_text[0] ? "\n" : "", xctx->header_text ? xctx->header_text : "", NULL);
-  i = room_emit('v', 0, 0, 0, NULL, 0, NULL, header);
+  i = room_emit('v', 0, 0, 0, NULL, 0, NULL, header, 0);
   my_free(_ALLOC_ID_, &header);
   if(!i) return 0;
-  if(!room_emit('G', 0, 0, 0, NULL, 0, NULL, xctx->schvhdlprop) ||
-     !room_emit('K', 0, 0, 0, NULL, 0, NULL, xctx->schsymbolprop) ||
-     !room_emit('V', 0, 0, 0, NULL, 0, NULL, xctx->schverilogprop) ||
-     !room_emit('S', 0, 0, 0, NULL, 0, NULL, xctx->schprop) ||
-     !room_emit('F', 0, 0, 0, NULL, 0, NULL, xctx->schspectreprop) ||
-     !room_emit('E', 0, 0, 0, NULL, 0, NULL, xctx->schtedaxprop)) return 0;
+  if(!room_emit('G', 0, 0, 0, NULL, 0, NULL, xctx->schvhdlprop, 0) ||
+     !room_emit('K', 0, 0, 0, NULL, 0, NULL, xctx->schsymbolprop, 0) ||
+     !room_emit('V', 0, 0, 0, NULL, 0, NULL, xctx->schverilogprop, 0) ||
+     !room_emit('S', 0, 0, 0, NULL, 0, NULL, xctx->schprop, 0) ||
+     !room_emit('F', 0, 0, 0, NULL, 0, NULL, xctx->schspectreprop, 0) ||
+     !room_emit('E', 0, 0, 0, NULL, 0, NULL, xctx->schtedaxprop, 0)) return 0;
   for(c = 0; c < cadlayers; ++c) {
     for(i = 0; i < xctx->lines[c]; ++i) {
       xLine *p = &xctx->line[c][i]; double v[] = {p->x1,p->y1,p->x2,p->y2};
-      if(!room_emit('L',c,0,0,v,4,NULL,p->prop_ptr)) return 0;
+      if(!room_emit('L',c,0,0,v,4,NULL,p->prop_ptr,p->room_id)) return 0;
     }
     for(i = 0; i < xctx->rects[c]; ++i) {
       xRect *p = &xctx->rect[c][i]; double v[] = {p->x1,p->y1,p->x2,p->y2};
-      if(!room_emit('B',c,0,0,v,4,NULL,p->prop_ptr)) return 0;
+      if(!room_emit('B',c,0,0,v,4,NULL,p->prop_ptr,p->room_id)) return 0;
     }
     for(i = 0; i < xctx->arcs[c]; ++i) {
       xArc *p = &xctx->arc[c][i]; double v[] = {p->x,p->y,p->r,p->a,p->b};
-      if(!room_emit('A',c,0,0,v,5,NULL,p->prop_ptr)) return 0;
+      if(!room_emit('A',c,0,0,v,5,NULL,p->prop_ptr,p->room_id)) return 0;
     }
     for(i = 0; i < xctx->polygons[c]; ++i) {
       xPoly *p = &xctx->poly[c][i]; double *v = my_malloc(_ALLOC_ID_, p->points * 2 * sizeof(double));
       int ok;
       for(j = 0; j < p->points; ++j) { v[j*2] = p->x[j]; v[j*2+1] = p->y[j]; }
-      ok = room_emit('P',c,0,0,v,p->points*2,NULL,p->prop_ptr);
+      ok = room_emit('P',c,0,0,v,p->points*2,NULL,p->prop_ptr,p->room_id);
       my_free(_ALLOC_ID_, &v); if(!ok) return 0;
     }
   }
   for(i = 0; i < xctx->wires; ++i) {
     xWire *p = &xctx->wire[i]; double v[] = {p->x1,p->y1,p->x2,p->y2};
-    if(!room_emit('N',0,0,0,v,4,NULL,p->prop_ptr)) return 0;
+    if(!room_emit('N',0,0,0,v,4,NULL,p->prop_ptr,p->room_id)) return 0;
   }
   for(i = 0; i < xctx->texts; ++i) {
     xText *p = &xctx->text[i]; double v[] = {p->x0,p->y0,p->xscale,p->yscale};
-    if(!room_emit('T',0,p->rot,p->flip,v,4,p->txt_ptr,p->prop_ptr)) return 0;
+    if(!room_emit('T',0,p->rot,p->flip,v,4,p->txt_ptr,p->prop_ptr,p->room_id)) return 0;
   }
   for(i = 0; i < xctx->instances; ++i) {
     xInstance *p = &xctx->inst[i]; double v[] = {p->x0,p->y0};
-    if(!room_emit('C',0,p->rot,p->flip,v,2,p->name,p->prop_ptr)) return 0;
+    if(!room_emit('C',0,p->rot,p->flip,v,2,p->name,p->prop_ptr,p->room_id)) return 0;
   }
   if(!rx_commit(xctx->room_document, &error)) return room_failure(error, "Cannot save ROOM; editor edits retained");
   if(!stat(name, &st)) xctx->time_last_modify = st.st_mtime;
@@ -428,4 +437,55 @@ static int room_save(const char *name, int fast)
   set_modify(fast ? 2 : 0);
   Tcl_UnsetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
   return 1;
+}
+
+/* Disk undo keeps object ids in undo<n>.room_ids next to undo<n>, in staging order. */
+typedef int (*room_id_visit)(uint64_t *id, void *user);
+static int room_visit_ids(room_id_visit visit, void *user)
+{
+  int c, i;
+  for(c = 0; c < cadlayers; ++c) {
+    for(i = 0; i < xctx->lines[c]; ++i) if(!visit(&xctx->line[c][i].room_id, user)) return 0;
+    for(i = 0; i < xctx->rects[c]; ++i) if(!visit(&xctx->rect[c][i].room_id, user)) return 0;
+    for(i = 0; i < xctx->arcs[c]; ++i) if(!visit(&xctx->arc[c][i].room_id, user)) return 0;
+    for(i = 0; i < xctx->polygons[c]; ++i) if(!visit(&xctx->poly[c][i].room_id, user)) return 0;
+  }
+  for(i = 0; i < xctx->wires; ++i) if(!visit(&xctx->wire[i].room_id, user)) return 0;
+  for(i = 0; i < xctx->texts; ++i) if(!visit(&xctx->text[i].room_id, user)) return 0;
+  for(i = 0; i < xctx->instances; ++i) if(!visit(&xctx->inst[i].room_id, user)) return 0;
+  return 1;
+}
+
+static int room_write_id(uint64_t *id, void *fd)
+{
+  return fprintf((FILE *)fd, "%llu\n", (unsigned long long)*id) > 0;
+}
+
+static int room_read_id(uint64_t *id, void *fd)
+{
+  unsigned long long value;
+  if(fscanf((FILE *)fd, "%llu", &value) != 1) return 0;
+  *id = value; return 1;
+}
+
+static void room_store_undo_ids(int slot)
+{
+  char name[PATH_MAX]; FILE *fd; int ok;
+  my_snprintf(name, S(name), "%s/undo%d.room_ids", xctx->undo_dirname, slot);
+  fd = fopen(name, "w"); ok = fd != NULL;
+  if(ok) { ok = room_visit_ids(room_write_id, fd) && fprintf(fd, "end\n") > 0; ok = !fclose(fd) && ok; }
+  if(!ok) info("ROOM: cannot store object ids for disk undo in %s\n", name);
+}
+
+/* The end marker proves the restored drawing has as many objects as were stored. */
+static void room_restore_undo_ids(int slot)
+{
+  char name[PATH_MAX], end[8] = ""; FILE *fd; int ok;
+  my_snprintf(name, S(name), "%s/undo%d.room_ids", xctx->undo_dirname, slot);
+  fd = fopen(name, "r"); ok = fd != NULL;
+  if(ok) { ok = room_visit_ids(room_read_id, fd) && fscanf(fd, "%7s", end) == 1 && !strcmp(end, "end"); fclose(fd); }
+  if(!ok) {
+    xctx->room_ids_lost = 1;
+    info("ROOM: object ids could not be restored from %s; saving is refused until reload\n", name);
+  }
 }

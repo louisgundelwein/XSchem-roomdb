@@ -922,6 +922,9 @@ void copy_objects(int what)
         #endif
 
         xctx->sel_array[i].n=xctx->texts;
+#ifdef XSCHEM_HAS_ROOM
+        xctx->text[xctx->texts].room_id = room_new_id();
+#endif
         xctx->texts++;
          dbg(2, ("copy_objects(): done copy string\n"));
         break;
@@ -977,6 +980,9 @@ void copy_objects(int what)
         update_attached_floaters(xctx->inst[n].instname, xctx->instances, 1);
 
         hash_names(xctx->instances, XINSERT);
+#ifdef XSCHEM_HAS_ROOM
+        xctx->inst[xctx->instances].room_id = room_new_id();
+#endif
         xctx->instances++; /* symbol_bbox calls translate and translate must have updated xctx->instances */
         symbol_bbox(xctx->instances-1,
              &xctx->inst[xctx->instances-1].x1, &xctx->inst[xctx->instances-1].y1,
