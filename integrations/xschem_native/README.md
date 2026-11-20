@@ -10,7 +10,9 @@ The Room adapter README describes the save contract. Review 3 findings and fixes
 `file.room` opens the sole schematic cell. With several, it selects `cell` when the file is
 named `cell.schematic.room`; otherwise it refuses and lists cell names. Instances use the
 ordinary external Xschem symbol search. Use a clean rcfile: the native binary refuses
-startup if the legacy `integrations/room.tcl` is loaded.
+startup if the legacy `integrations/room.tcl` is loaded. A `.room` that cannot be opened at
+startup reports the error and leaves an empty `untitled.sch`; later failed opens keep the
+current document.
 
 ## Object ids in Xschem
 
@@ -64,6 +66,7 @@ ctest --test-dir "$P/build/$V/room" --output-on-failure
 python3 integrations/xschem_native/structural.py --root "$P" --variant $V
 python3 integrations/xschem_native/demo.py --root "$P" --variant $V
 python3 integrations/xschem_native/roundtrip.py --root "$P" --variant $V
+python3 integrations/xschem_native/large.py --root "$P" --variant $V [--existing file.room ...]
 integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
 ```
 
@@ -71,7 +74,11 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
   second cell, Xschem's SPICE netlist right before save must equal the netlist a new Xschem
   process writes from the saved file; layout and the other cell stay byte-identical in the
   raw message; ids stay unique and instances keep theirs (also through cut and paste). Also
-  refusal flows: header edit, refused save then Open, Ctrl+S dialog, Save As, read-only file.
+  refusal flows: header edit, refused save then Open, Ctrl+S dialog, Save As, read-only file;
+  an unreadable `.room` at startup.
+- `large.py`: 1000 and 5000 resistors (2000 and 10000 wires) converted, opened, edited and
+  saved twice in one session; the reopened netlist equals the one before the second save.
+  `--existing` runs the same edit on given `.room` files (e.g. saved by earlier builds).
 - `roundtrip.py`: for each fixture and bundled example, the netlist from the `.sch` equals the
   netlist from the same design opened as `.room` (anonymous `netN` renamed bijectively);
   designs ROOM refuses to open are listed with the reason.
