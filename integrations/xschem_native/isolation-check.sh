@@ -32,16 +32,20 @@ for file in $(git -C "$repo" diff --name-only "$base" "$commit" -- xschem-src/sr
   fi
 done
 # Every .c including a changed header is covered: compare all sources.
+checked=0
 for c in "$out"/base/xschem-src/src/*.c; do
   name=$(basename "$c")
   [[ -f "$out/base-$name.i" ]] && continue
   for side in base new; do
-    (cd "$out/$side/xschem-src/src" && gcc -E -P $cflags "$name" > "$out/$side-$name.i" 2>/dev/null) || true
+    (cd "$out/$side/xschem-src/src" && gcc -E -P $cflags "$name" > "$out/$side-$name.i")
   done
   if ! cmp -s "$out/base-$name.i" "$out/new-$name.i"; then echo "DIFFERENT (via header): $name"; status=1; fi
+  checked=$((checked + 1))
 done
-make_base=$(cd "$out/base/xschem-src/src" && make -pn 2>/dev/null | grep -E '^(CFLAGS|LDFLAGS) ' | sort)
-make_new=$(cd "$out/new/xschem-src/src" && make -pn 2>/dev/null | grep -E '^(CFLAGS|LDFLAGS) ' | sort)
+echo "compared via headers: $checked other C sources"
+flags() { (cd "$out/$1/xschem-src/src" && make -pn | grep -E '^(CFLAGS|LDFLAGS) ' | sort); }
+make_base=$(flags base); make_new=$(flags new)
+[[ -n $make_base ]] || { echo "No make flags found"; exit 1; }
 if [[ $make_base == "$make_new" ]]; then echo "identical: make CFLAGS/LDFLAGS without ROOM_PREFIX"
 else echo "DIFFERENT: make flags"; status=1; fi
 [[ $status == 0 ]] && echo "ISOLATION OK: $commit vs $base" || echo "ISOLATION FAILED"
