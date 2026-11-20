@@ -984,7 +984,7 @@ typedef struct {
 #ifdef XSCHEM_HAS_ROOM
   struct rx_document *room_document;
   char *room_path;
-  int room_ids_lost; /* disk undo could not restore object ids; saving is refused */
+  int room_ids_lost; /* object ids could not be kept (disk undo or clipboard ids); saving is refused */
   unsigned long room_session; /* distinguishes document sessions for clipboard ids */
 #endif
   char *schprop;

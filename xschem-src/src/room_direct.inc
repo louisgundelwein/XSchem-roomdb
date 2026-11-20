@@ -395,7 +395,7 @@ static int room_save_checked(const char *name, int fast)
   if(!xctx->room_document || !current || strcmp(name, current) || strcmp(name, xctx->room_path))
     return room_failure(NULL, "ROOM Save As and creation are unsupported; save to the open ROOM document");
   if(xctx->room_ids_lost)
-    return room_failure(NULL, "ROOM object ids could not be restored by a disk undo; reload the document before saving");
+    return room_failure(NULL, "ROOM object ids were lost (a disk undo or the clipboard id file failed); reload the document before saving");
   for(i = 0; i < xctx->instances; ++i) {
     char *t = room_encode(xctx->inst[i].name), *a = room_encode(xctx->inst[i].prop_ptr);
     double v[] = {xctx->inst[i].x0, xctx->inst[i].y0};
@@ -584,7 +584,8 @@ static void room_store_clipboard_ids(void)
     if(room_clipboard_selected(i)) ok = fprintf(fd, "%llu\n", (unsigned long long)room_selected_id(i)) > 0;
   if(fd) ok = !fclose(fd) && ok;
   if(!ok) {
-    info("ROOM: cannot store clipboard object ids in %s; pasted objects get new ids\n", name);
+    xctx->room_ids_lost = 1;
+    info("ROOM: cannot store clipboard object ids in %s; saving is refused until reload\n", name);
     if(!access(name, F_OK)) xunlink(name);
   }
 }
