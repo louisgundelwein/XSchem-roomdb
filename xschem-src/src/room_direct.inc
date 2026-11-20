@@ -387,6 +387,25 @@ static int room_stage_pins(void)
   return ok ? 1 : room_failure(error, "Cannot stage ROOM pins");
 }
 
+/* Resolve net names as the netlister does, so wires carry the names Xschem shows (a join of D
+ * and #net2 saves as D without a netlist run). A wire whose label was made up (#netN, or none)
+ * and still is keeps it: Xschem renumbers made-up names on unrelated edits. */
+static void room_resolve_net_names(void)
+{
+  int i;
+  char **before = my_calloc(_ALLOC_ID_, xctx->wires + 1, sizeof(char *));
+  for(i = 0; i < xctx->wires; ++i) my_strdup(_ALLOC_ID_, &before[i], xctx->wire[i].prop_ptr);
+  xctx->prep_net_structs = xctx->prep_hi_structs = 0;
+  prepare_netlist_structs(0);
+  for(i = 0; i < xctx->wires; ++i) {
+    const char *node = xctx->wire[i].node, *old = get_tok_value(before[i], "lab", 0);
+    if((!node || node[0] == '#') && (!old[0] || old[0] == '#'))
+      my_strdup(_ALLOC_ID_, &xctx->wire[i].prop_ptr, before[i]);
+    my_free(_ALLOC_ID_, &before[i]);
+  }
+  my_free(_ALLOC_ID_, &before);
+}
+
 static int room_save_checked(const char *name, int fast)
 {
   int c, i, j; rx_error *error = NULL; struct stat st;
@@ -404,9 +423,7 @@ static int room_save_checked(const char *name, int fast)
     my_free(_ALLOC_ID_, &t); my_free(_ALLOC_ID_, &a);
     if(!ok) return 0;
   }
-  /* Resolve net names as the netlister does, so wires carry the names Xschem shows. */
-  xctx->prep_net_structs = xctx->prep_hi_structs = 0;
-  prepare_netlist_structs(0);
+  room_resolve_net_names();
   if(!rx_begin(xctx->room_document, &error)) return room_failure(error, "Cannot stage ROOM");
   my_mstrcat(_ALLOC_ID_, &header, "xschem version=",
       get_tok_value(xctx->version_string, "version", 0), " file_version=", xctx->file_version,
