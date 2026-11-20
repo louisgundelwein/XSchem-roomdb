@@ -9,6 +9,7 @@ base=${BASE:-f97e81c456cd1b6347bf780b3860f43316560034}
 commit=$(git -C "$repo" rev-parse --verify "${2:-HEAD}^{commit}")
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+rm -f "$out"/*.i  # outputs of an earlier run would count as already compared
 for side in base new; do
   rev=$base; [[ $side == new ]] && rev=$commit
   rm -rf "$out/$side"; mkdir -p "$out/$side"
