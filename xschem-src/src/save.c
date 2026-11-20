@@ -4106,7 +4106,16 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
   rx_document *room = NULL;
   if(is_room_document(fname)) {
     room = room_prepare(fname);
-    if(!room) return 0;
+    if(!room) {
+      /* Nothing loaded yet (start-up): an empty untitled schematic, as when started without a file.
+       * Otherwise the current document stays. room_prepare reported the error. */
+      if(!xctx->sch[xctx->currsch]) {
+        clear_drawing();
+        set_unique_sch_name(xctx, "untitled.sch");
+        if(reset_undo) set_modify(0);
+      }
+      return 0;
+    }
     if(reset_undo) { xctx->currsch = 0; remove_symbols(); }
   }
 #endif
