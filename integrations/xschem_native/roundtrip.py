@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Open-equivalence check: for each flat .sch, the SPICE netlist Xschem writes from the .sch must
+equal the netlist it writes from the same design converted to .room, up to one bijective renaming
+of Xschem's anonymous netN names (their numbers follow object order). Designs ROOM refuses to open
+(hierarchy, generators, ...) are listed with their reason; any other failure fails the run.
+"""
+import argparse
+import os
+import re
+from pathlib import Path
+import shutil
+import sys
+import time
+
+from structural import netlist, run
+
+
+def canonical(path):
+    """Netlist lines without sch_path; anonymous netN renamed in order of first use."""
+    names = {}
+    def rename(match):
+        return names.setdefault(match.group(), f'net{len(names) + 1}')
+    return [re.sub(r'(?<![^\s(,])net[0-9]+(?![^\s),])', rename, line) for line in netlist(path)]
+
+HERE = Path(__file__).parent
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--root', type=Path, default=Path('/home/louis/Code/ihp-xschem-proto'))
+    p.add_argument('--variant', default='free', help='uses install/<variant> and build/<variant>')
+    p.add_argument('inputs', nargs='*', type=Path,
+                   help='.sch files (default: fixtures/*.sch and xschem_library/examples/*.sch)')
+    args = p.parse_args()
+    root = args.root.resolve()
+    install = root / 'install' / args.variant
+    room = install / 'room'
+    inputs = args.inputs or sorted(HERE.glob('fixtures/*.sch')) + sorted(
+        (HERE / '../../xschem-src/xschem_library/examples').resolve().glob('*.sch'))
+    work = root / 'build' / args.variant / ('roundtrip-' + str(time.time_ns()))
+    (work / 'tmp').mkdir(parents=True)
+    env = dict(os.environ, HOME=str(work), TMPDIR=str(work / 'tmp'))
+    probe = work / 'room_probe'
+    run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
+         f'-I{room}/include/ROOM/generated', HERE / 'room_probe.cpp', '-o', probe,
+         room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto'], env, work)
+    rc = work / 'xschemrc'
+    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{install}/xschem/share/xschem/xschem_library/devices:{install}/xschem/share/xschem/xschem_library/examples}}
+set XSCHEM_TMP_DIR {{{work}/tmp}}
+set xschem_execute_scripts no
+''')
+    xschem = [install / 'xschem/bin/xschem', '-x', '-r', '--rcfile', rc, '-n', '-s', '-q']
+    same, refused = 0, []
+    for source in inputs:
+        case = work / source.stem
+        (case / 'sch').mkdir(parents=True)
+        (case / 'room').mkdir()
+        shutil.copy(source, case / source.name)
+        document = case / (source.stem + '.room')
+        run([probe, 'make', case / source.name, document], env, case)
+        run(xschem + ['-o', case / 'sch', case / source.name], env, case, check=False)
+        status, out = run(xschem + ['-o', case / 'room', document], env, case, check=False)
+        reason = next((line for line in out.splitlines() if 'ROOM' in line and ('Cannot' in line or 'require' in line)), None)
+        if reason:
+            refused.append((source.name, reason[:160]))
+            continue
+        a, b = case / 'sch' / (source.stem + '.spice'), case / 'room' / (source.stem + '.spice')
+        if not a.exists() or not b.exists():
+            raise RuntimeError(f'{source.name}: no netlist (sch={a.exists()} room={b.exists()}); see {case}')
+        if canonical(a) != canonical(b):
+            import difflib
+            print('\n'.join(difflib.unified_diff(canonical(a), canonical(b), '.sch', '.room', lineterm='')))
+            raise RuntimeError(f'{source.name}: netlist from .room differs from .sch')
+        print(f'PASS {source.name}: .sch and .room netlists identical ({len(netlist(a))} lines)')
+        same += 1
+    for name, reason in refused:
+        print(f'REFUSED {name}: {reason}')
+    print(f'{same} identical, {len(refused)} refused at open, 0 differ; artifacts: {work}')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print('FAIL:', error, file=sys.stderr)
+        sys.exit(1)
