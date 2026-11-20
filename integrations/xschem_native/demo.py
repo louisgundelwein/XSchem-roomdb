@@ -111,12 +111,13 @@ def snapshot(library, path):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--root', type=Path, default=Path('/home/louis/Code/ihp-xschem-proto'))
+    p.add_argument('--variant', default='prototype', help='uses install/<variant> and build/<variant>')
     args = p.parse_args()
     root = args.root.resolve()
-    binary = root / 'install/prototype/xschem/bin/xschem'
-    converter = root / 'build/prototype/room/xschem_to_room'
+    binary = root / 'install' / args.variant / 'xschem/bin/xschem'
+    converter = root / 'build' / args.variant / 'room/xschem_to_room'
     source = root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'
-    work = root / 'build/prototype' / ('demo-' + str(time.time_ns()))
+    work = root / 'build' / args.variant / ('demo-' + str(time.time_ns()))
     work.mkdir()
     for name in ('native', 'room', 'tmp'):
         (work / name).mkdir()
@@ -124,7 +125,7 @@ def main():
     env = dict(os.environ, TMPDIR=str(work / 'tmp'), PROTO_DEMO=str(work))
     env['PROTO_ROOM_FILE'] = str(work / 'cmos_inv.room')
     rc = work / 'prototype.rc'
-    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{root}/install/prototype/xschem/share/xschem/xschem_library/devices}}
+    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{root}/install/{args.variant}/xschem/share/xschem/xschem_library/devices}}
 set XSCHEM_TMP_DIR {{{work}/tmp}}
 set xschem_execute_scripts no
 set autotrim_wires 0
@@ -136,16 +137,17 @@ set keep_symbols 1
   set channel [open $::env(PROTO_ROOM_FILE) rb]
   set original [read $channel]
   close $channel
-  xschem setprop instance R1 name FORBIDDEN
+  xschem set schprop {** forbidden}
+  xschem set_modify 1
   set refused [catch {xschem save} diagnostic]
   set channel [open $::env(PROTO_ROOM_FILE) rb]
   set unchanged [read $channel]
   close $channel
   if {!$refused || $unchanged ne $original || ![xschem get modified] ||
-      [xschem getprop instance FORBIDDEN name] ne "FORBIDDEN"} {
-    error "forbidden rename did not retain original bytes and dirty editor edits"
+      [xschem get schprop] ne "** forbidden"} {
+    error "forbidden header edit did not retain original bytes and dirty editor edits"
   }
-  puts "PASS forbidden rename refused; original byte-identical; editor edits retained"
+  puts "PASS forbidden header edit refused; original byte-identical; editor edits retained"
   xschem load -force $::env(PROTO_ROOM_FILE)
   set before [xschem getprop instance R1 value]
   xschem setprop instance R1 value 12345
@@ -165,9 +167,9 @@ exit 0
 ''')
     run([converter, source, work / 'cmos_inv.room'], cwd=work, env=env)
     # Observe only this run and its configured editor locations: the corpus runs concurrently.
-    watch = [work, root / 'build/prototype/user-conf']
+    watch = [work, root / 'build' / args.variant / 'user-conf']
     before = listing(watch)
-    library = ctypes.CDLL(str(root / 'install/prototype/room/lib/libroom_xschem.so'))
+    library = ctypes.CDLL(str(root / 'install' / args.variant / 'room/lib/libroom_xschem.so'))
     original_objects = snapshot(library, work / 'cmos_inv.room')
     common = ['xvfb-run', '-a', binary, '-r', '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no']
     run(common + ['-n', '-s', '-q', '-o', work / 'native', source], cwd=work, env=env)
