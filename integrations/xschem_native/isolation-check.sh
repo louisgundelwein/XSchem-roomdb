@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Prove an ordinary build (no ROOM_PREFIX) is unchanged: every C source differing from the
+# upstream base preprocesses to identical output with XSCHEM_HAS_ROOM undefined.
+# Usage: isolation-check.sh <output-dir> [commit]   (commit defaults to HEAD)
+set -euo pipefail
+out=${1:?output directory}
+repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+base=${BASE:-f97e81c456cd1b6347bf780b3860f43316560034}
+commit=$(git -C "$repo" rev-parse --verify "${2:-HEAD}^{commit}")
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+for side in base new; do
+  rev=$base; [[ $side == new ]] && rev=$commit
+  rm -rf "$out/$side"; mkdir -p "$out/$side"
+  git -C "$repo" archive "$rev" xschem-src | tar -x -C "$out/$side"
+  # Same prefix for both so generated config is identical.
+  (cd "$out/$side/xschem-src" && unset ROOM_PREFIX && ./configure --prefix="$out/prefix" > "$out/$side-configure.log" 2>&1 &&
+   make -C src expandlabel.h > "$out/$side-generate.log" 2>&1)
+done
+cflags=$(sed -n 's/^CFLAGS=//p' "$out/base/xschem-src/Makefile.conf")
+status=0
+for file in $(git -C "$repo" diff --name-only "$base" "$commit" -- xschem-src/src | grep -E '\.(c|h|inc)$'); do
+  name=$(basename "$file")
+  if [[ $name == *.c ]]; then
+    for side in base new; do
+      (cd "$out/$side/xschem-src/src" && gcc -E -P $cflags "$name" > "$out/$side-$name.i")
+    done
+    if cmp -s "$out/base-$name.i" "$out/new-$name.i"; then echo "identical: $file"
+    else echo "DIFFERENT: $file"; diff "$out/base-$name.i" "$out/new-$name.i" | head -20; status=1; fi
+  else
+    echo "header/include (checked through the .c files): $file"
+  fi
+done
+# Every .c including a changed header is covered: compare all sources.
+for c in "$out"/base/xschem-src/src/*.c; do
+  name=$(basename "$c")
+  [[ -f "$out/base-$name.i" ]] && continue
+  for side in base new; do
+    (cd "$out/$side/xschem-src/src" && gcc -E -P $cflags "$name" > "$out/$side-$name.i" 2>/dev/null) || true
+  done
+  if ! cmp -s "$out/base-$name.i" "$out/new-$name.i"; then echo "DIFFERENT (via header): $name"; status=1; fi
+done
+make_base=$(cd "$out/base/xschem-src/src" && make -pn 2>/dev/null | grep -E '^(CFLAGS|LDFLAGS) ' | sort)
+make_new=$(cd "$out/new/xschem-src/src" && make -pn 2>/dev/null | grep -E '^(CFLAGS|LDFLAGS) ' | sort)
+if [[ $make_base == "$make_new" ]]; then echo "identical: make CFLAGS/LDFLAGS without ROOM_PREFIX"
+else echo "DIFFERENT: make flags"; status=1; fi
+[[ $status == 0 ]] && echo "ISOLATION OK: $commit vs $base" || echo "ISOLATION FAILED"
+exit $status
