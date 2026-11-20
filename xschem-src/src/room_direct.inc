@@ -524,3 +524,91 @@ static void room_restore_undo_ids(int slot)
     info("ROOM: object ids could not be restored from %s; saving is refused until reload\n", name);
   }
 }
+
+/* Cut and paste keeps object ids within one document session. Copying to the clipboard also
+ * writes <clipboard>.room_ids: the session, the clipboard's size and mtime, and one id per record
+ * in clipboard order. Pasting it into the same session reuses each id no object in the drawing
+ * holds (the object was cut); every other pasted object gets a new editor-local id. */
+static uint64_t *room_paste_ids;
+static size_t room_paste_count, room_paste_next;
+
+static int room_clipboard_selected(int i)
+{
+  switch(xctx->sel_array[i].type) {
+  case xTEXT: case ARC: case xRECT: case POLYGON: case WIRE: case LINE: case ELEMENT: return 1;
+  default: return 0;
+  }
+}
+
+static uint64_t room_selected_id(int i)
+{
+  int c = xctx->sel_array[i].col, n = xctx->sel_array[i].n;
+  switch(xctx->sel_array[i].type) {
+  case xTEXT: return xctx->text[n].room_id;
+  case ARC: return xctx->arc[c][n].room_id;
+  case xRECT: return xctx->rect[c][n].room_id;
+  case POLYGON: return xctx->poly[c][n].room_id;
+  case WIRE: return xctx->wire[n].room_id;
+  case LINE: return xctx->line[c][n].room_id;
+  default: return xctx->inst[n].room_id;
+  }
+}
+
+static void room_store_clipboard_ids(void)
+{
+  char name[PATH_MAX]; FILE *fd; struct stat st; int i, ok;
+  my_snprintf(name, S(name), "%s.room_ids", clip_file);
+  if(!xctx->room_document) { if(!access(name, F_OK)) xunlink(name); return; }
+  fd = fopen(name, "w"); ok = fd && !stat(clip_file, &st);
+  if(ok) ok = fprintf(fd, "%ld %lu %lld %lld\n", (long)getpid(), xctx->room_session,
+                      (long long)st.st_size, (long long)st.st_mtime) > 0;
+  for(i = 0; ok && i < xctx->lastsel; ++i)
+    if(room_clipboard_selected(i)) ok = fprintf(fd, "%llu\n", (unsigned long long)room_selected_id(i)) > 0;
+  if(fd) ok = !fclose(fd) && ok;
+  if(!ok) {
+    info("ROOM: cannot store clipboard object ids in %s; pasted objects get new ids\n", name);
+    if(!access(name, F_OK)) xunlink(name);
+  }
+}
+
+static int room_id_in_use(uint64_t *id, void *wanted)
+{
+  return *id != *(uint64_t *)wanted;
+}
+
+void room_begin_paste(void)
+{
+  char name[PATH_MAX]; FILE *fd; struct stat st; long pid; unsigned long session;
+  long long size, mtime; unsigned long long id;
+  room_end_paste();
+  if(!xctx->room_document) return;
+  my_snprintf(name, S(name), "%s.room_ids", clip_file);
+  if(!(fd = fopen(name, "r"))) return;
+  if(fscanf(fd, "%ld %lu %lld %lld", &pid, &session, &size, &mtime) == 4 && pid == (long)getpid() &&
+     session == xctx->room_session && !stat(clip_file, &st) && st.st_size == size && st.st_mtime == mtime) {
+    while(fscanf(fd, "%llu", &id) == 1) {
+      my_realloc(_ALLOC_ID_, &room_paste_ids, (room_paste_count + 1) * sizeof(uint64_t));
+      room_paste_ids[room_paste_count++] = id;
+    }
+  }
+  fclose(fd);
+}
+
+uint64_t room_pasted_id(void)
+{
+  uint64_t id;
+  if(room_paste_next >= room_paste_count) return room_new_id();
+  id = room_paste_ids[room_paste_next++];
+  return room_visit_ids(room_id_in_use, &id) ? id : room_new_id();
+}
+
+/* Every clipboard record must have consumed its id; otherwise ids could sit on the wrong objects. */
+void room_end_paste(void)
+{
+  if(room_paste_next != room_paste_count) {
+    xctx->room_ids_lost = 1;
+    info("ROOM: pasted objects do not match the clipboard ids; saving is refused until reload\n");
+  }
+  my_free(_ALLOC_ID_, &room_paste_ids);
+  room_paste_count = room_paste_next = 0;
+}

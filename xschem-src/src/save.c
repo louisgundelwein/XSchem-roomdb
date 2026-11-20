@@ -4278,6 +4278,10 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
   rx_close(xctx->room_document);
   xctx->room_document = room;
   xctx->room_ids_lost = 0;
+  {
+    static unsigned long sessions;
+    xctx->room_session = room ? ++sessions : 0;
+  }
   my_free(_ALLOC_ID_, &xctx->room_path);
   if(room) my_strdup2(_ALLOC_ID_, &xctx->room_path, xctx->sch[xctx->currsch]);
 #endif
@@ -6341,6 +6345,9 @@ void save_selection(int what)
    }
  }
  fclose(fd);
+#ifdef XSCHEM_HAS_ROOM
+ if(what == 2) room_store_clipboard_ids();
+#endif
 
 }
 

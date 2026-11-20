@@ -50,7 +50,7 @@ static void merge_text(FILE *fd)
      set_text_flags(&xctx->text[i]);
      select_text(i,SELECTED, 1, 1);
 #ifdef XSCHEM_HAS_ROOM
-     xctx->text[i].room_id = room_new_id();
+     xctx->text[i].room_id = room_pasted_id();
 #endif
      xctx->texts++;
 }
@@ -68,6 +68,12 @@ static void merge_wire(FILE *fd)
     }
     load_ascii_string( &ptr, fd);
     storeobject(-1, x1,y1,x2,y2,WIRE,0,SELECTED,ptr);
+#ifdef XSCHEM_HAS_ROOM
+    {
+      uint64_t id = room_pasted_id(); /* one clipboard id per record, stored or not */
+      if(i < xctx->wires) xctx->wire[i].room_id = id;
+    }
+#endif
     my_free(_ALLOC_ID_, &ptr);
     select_wire(i, SELECTED, 1, 1);
 }
@@ -132,7 +138,7 @@ static void merge_box(FILE *fd)
     set_rect_flags(&xctx->rect[c][i]); /* set cached .flags bitmask from on attributes */
     select_box(c,i, SELECTED, 1, 1);
 #ifdef XSCHEM_HAS_ROOM
-    xctx->rect[c][i].room_id = room_new_id();
+    xctx->rect[c][i].room_id = room_pasted_id();
 #endif
     xctx->rects[c]++;
 }
@@ -179,7 +185,7 @@ static void merge_arc(FILE *fd)
     }
     select_arc(c,i, SELECTED, 1, 1);
 #ifdef XSCHEM_HAS_ROOM
-    xctx->arc[c][i].room_id = room_new_id();
+    xctx->arc[c][i].room_id = room_pasted_id();
 #endif
     xctx->arcs[c]++;
 }
@@ -242,7 +248,7 @@ static void merge_polygon(FILE *fd)
     }
     select_polygon(c,i, SELECTED, 1, 1);
 #ifdef XSCHEM_HAS_ROOM
-    xctx->poly[c][i].room_id = room_new_id();
+    xctx->poly[c][i].room_id = room_pasted_id();
 #endif
     xctx->polygons[c]++;
 }
@@ -281,7 +287,7 @@ static void merge_line(FILE *fd)
     }
     select_line(c,i, SELECTED, 1, 1);
 #ifdef XSCHEM_HAS_ROOM
-    xctx->line[c][i].room_id = room_new_id();
+    xctx->line[c][i].room_id = room_pasted_id();
 #endif
     xctx->lines[c]++;
 }
@@ -325,7 +331,7 @@ static void merge_inst(int k,FILE *fd)
     hash_names(i, XINSERT);
     my_free(_ALLOC_ID_, &prop_ptr);
 #ifdef XSCHEM_HAS_ROOM
-    xctx->inst[i].room_id = room_new_id();
+    xctx->inst[i].room_id = room_pasted_id();
 #endif
     xctx->instances++;
 }
@@ -404,6 +410,9 @@ void merge_file(int selection_load, const char ext[])
      xctx->push_undo(0);
      unselect_all(1);
      old=xctx->instances;
+#ifdef XSCHEM_HAS_ROOM
+     if(selection_load == 2) room_begin_paste();
+#endif
      while(!endfile)
      {
       if(fscanf(fd," %c",tag)==EOF) break;
@@ -475,6 +484,9 @@ void merge_file(int selection_load, const char ext[])
        xctx->mousey_snap = 0.;
      }
      my_free(_ALLOC_ID_, &aux_ptr);
+#ifdef XSCHEM_HAS_ROOM
+     room_end_paste();
+#endif
      link_symbols_to_instances(old); /* in case of paste/merge will set instances .sel to SELECTED */
      if(generator) pclose(fd);
      else fclose(fd);

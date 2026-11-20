@@ -20,7 +20,11 @@ drawing, paste, copy, wire splitting, file merge) gets a fresh editor-local id
 id. Memory undo copies it with the object. Disk undo stores the ids in
 `undo<n>.room_ids` next to each undo file; if they cannot be restored exactly, saving is
 refused until the document is reloaded. Save sends every object's id; the adapter maps
-local ids to ROOM ids, so undo across saves restores the same ids.
+local ids to ROOM ids, so undo across saves restores the same ids. Cut and paste keeps ids
+within one document session: the clipboard gets a sidecar `.clipboard.sch.room_ids`, and a
+pasted object takes its clipboard id when no object in the drawing holds it (it was cut);
+otherwise, or in another document, it gets a new id. The adapter then restores what Xschem
+did not show (other properties, newer-schema fields) for a returning id.
 
 ## Refused
 

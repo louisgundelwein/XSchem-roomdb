@@ -38,6 +38,7 @@ xschem copy
 xschem unselect_all
 xschem paste 400 0
 ''', {}),
+    ('cut and paste keeps the instance id', 'xschem select instance R1\nxschem cut\nxschem paste 0 0\n', {}),
     ('edit text', 'xschem setprop text 1 txt_ptr {edited @symname}\n', {}),
     ('move arc and polygon', 'xschem select arc 15 0\nxschem select poly 2 0\nxschem move_objects 20 -10\n', {}),
     ('add line and box', 'xschem set rectcolor 4\nxschem line 400 -400 500 -400\nxschem rect 400 -380 500 -340\n', {}),

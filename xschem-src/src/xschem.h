@@ -985,6 +985,7 @@ typedef struct {
   struct rx_document *room_document;
   char *room_path;
   int room_ids_lost; /* disk undo could not restore object ids; saving is refused */
+  unsigned long room_session; /* distinguishes document sessions for clipboard ids */
 #endif
   char *schprop;
   char *schtedaxprop;
@@ -1979,4 +1980,7 @@ extern int win_regexec(const char *options, const char *pattern, const char *nam
 extern int is_room_document(const char *name);
 extern uint64_t room_new_id(void);
 extern int room_save_current(int fast);
+extern void room_begin_paste(void);
+extern uint64_t room_pasted_id(void);
+extern void room_end_paste(void);
 #endif
