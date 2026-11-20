@@ -3,8 +3,9 @@
 
 Ids and signal types follow instance pins and wires, never points where an old wire ended; nets
 no edit touches stay unchanged; saved net names are the ones Xschem resolves; a clipboard id file
-that cannot be written refuses the save. Fixtures: fixtures/two_rails.sch (R1 and R2 between a
-VDD and an OUT rail) and the cmos_inv example.
+that cannot be written refuses the save; made-up names stay unique. Fixtures: fixtures/two_rails.sch
+(R1 and R2 between a VDD and an OUT rail), fixtures/three_rails.sch (the same plus a loose VDD wire
+(300,-100)-(450,-100) and an unlabelled R3) and the cmos_inv example.
 """
 import argparse
 import os
@@ -23,6 +24,10 @@ xschem wire 450 100 300 100
 xschem save'''
 # Delete VDD with its label and wires (R1 and R2 stay); used by the steal and revive cases.
 DELETE_VDD = 'xschem select_inside -400 -200 400 -29\nxschem delete\n'
+# The loose VDD wire, moved or cut and pasted 200 down onto OUT's end.
+LOOSE = 'xschem select_inside 299 -101 451 -99\n'
+MOVE_LOOSE = LOOSE + 'xschem move_objects 0 200\nxschem save'
+CUT_PASTE_LOOSE = LOOSE + 'xschem cut\nxschem paste 0 200\nxschem save'
 CLIPBOARD_LOST = '''set ids $::USER_CONF_DIR/.clipboard.sch.room_ids
 file delete -force $ids
 file mkdir $ids
@@ -96,6 +101,25 @@ def check_unrelated(before, after):
     require(all(n in after for n in before), 'a net changed: ' + str([n for n in before if n not in after]))
 
 
+def check_moved_wire(before, after):
+    out = at(after, 450, 100)
+    require(out['id'] == named(before, 'OUT')['id'] and out['type'] == named(before, 'OUT')['type'], f'OUT changed: {out}')
+    vdd = at(after, 0, -30)
+    require(vdd['id'] == named(before, 'VDD')['id'] and vdd['type'] == 'power', f'VDD changed: {vdd}')
+
+
+def check_moved_all(before, after):
+    for name, (x, y) in {'VDD': (1000, -30), 'OUT': (1000, 30)}.items():
+        moved, old = at(after, x, y), named(before, name)
+        require((moved['id'], moved['type']) == (old['id'], old['type']), f'{name} lost id or type: {moved}')
+
+
+def check_unique_names(before, after):
+    names = [n['name'] for n in after]
+    require(len(names) == len(set(names)), f'duplicate names: {sorted(names)}')
+    require(at(after, 0, -30)['id'] == named(before, 'VDD')['id'], f'rail lost VDD id: {at(after, 0, -30)}')
+
+
 def check_join_name(before, after):
     joined = at(after, 240, -230)
     require(joined['name'] == 'D' and joined['id'] == at(before, 180, -230)['id'], f'joined net: {joined}')
@@ -114,6 +138,14 @@ CASES = [
      DELETE_VDD + 'xschem save\nxschem wire 0 -30 0 -60\nxschem save', check_revive),
     ("unrelated wire next to another tool's net on a junction", 'two', [('addnet', 'EXT', 'clock', '0,100')],
      'xschem wire 600 -600 650 -600\nxschem save', check_unrelated),
+    ('loose VDD wire moved onto OUT', 'three', [('settype', 'VDD', 'power')], MOVE_LOOSE, check_moved_wire),
+    ('loose VDD wire moved onto OUT (ground)', 'three', [('settype', 'VDD', 'power'), ('settype', 'OUT', 'ground')],
+     MOVE_LOOSE, check_moved_wire),
+    ('loose VDD wire cut and pasted onto OUT', 'three', [('settype', 'VDD', 'power')], CUT_PASTE_LOOSE, check_moved_wire),
+    ('everything moved', 'three', [('settype', 'VDD', 'power'), ('settype', 'OUT', 'ground')],
+     'xschem select_all\nxschem move_objects 1000 0\nxschem save', check_moved_all),
+    ('VDD label deleted: made-up names stay unique', 'three', [], 'xschem select_inside -201 -101 1 -99\nxschem delete\nxschem save',
+     check_unique_names),
     ('join D and #net2 without netlisting', 'cmos', [], 'xschem wire 180 -230 240 -230\nxschem save', check_join_name),
     ('clipboard id file cannot be written', 'cmos', [], CLIPBOARD_LOST, None),
 ]
@@ -135,6 +167,7 @@ def main():
          f'-I{room}/include/ROOM/generated', Path(__file__).with_name('room_probe.cpp'), '-o', probe,
          room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto'], env, work)
     sources = {'two': Path(__file__).with_name('fixtures') / 'two_rails.sch',
+               'three': Path(__file__).with_name('fixtures') / 'three_rails.sch',
                'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
     rc = work / 'xschemrc'
     rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{install}/xschem/share/xschem/xschem_library/devices}}
