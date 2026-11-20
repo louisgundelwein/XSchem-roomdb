@@ -93,6 +93,13 @@ if {![info exists ::alerted] || ![string match "*cannot be saved*" $::alerted]} 
 if {![xschem get modified]} { error "editor lost its dirty state" }
 puts "PASS refused Ctrl+S shows dialog: [string range $::alerted 0 60]..."
 '''),
+    ('save as is an error', '''
+xschem setprop instance R1 value 1
+set refused [catch {xschem saveas $::env(DOC).copy.room} diagnostic]
+if {!$refused || ![string match "*Save As*" $diagnostic]} { error "saveas did not fail: $diagnostic" }
+if {[file exists $::env(DOC).copy.room]} { error "saveas wrote a file" }
+puts "PASS xschem saveas refusal is a Tcl error: [string range $diagnostic 0 50]..."
+'''),
     ('read-only file refuses save', '''
 file attributes $::env(DOC) -permissions 0444
 xschem setprop instance R1 value 333

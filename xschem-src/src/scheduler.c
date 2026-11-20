@@ -5368,6 +5368,9 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
         tclvareval("cleanup_path {", argv[2], "}", NULL);
         my_strncpy(f, tclresult(), S(f));
       }
+#ifdef XSCHEM_HAS_ROOM
+      Tcl_UnsetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
+#endif
       if(argc > 3) {
         fptr = !strcmp(f, "") ? NULL : f;
         if(!strcmp(argv[3], "schematic")) saved = saveas(fptr, SCHEMATIC);
@@ -5379,6 +5382,12 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
         saved = saveas(fptr, SCHEMATIC);
       }
       else saved = saveas(NULL, SCHEMATIC);
+#ifdef XSCHEM_HAS_ROOM
+      if(!saved && Tcl_GetVar(interp, "room_native_error", TCL_GLOBAL_ONLY)) { /* a ROOM refusal is an error */
+        Tcl_SetResult(interp, (char *)Tcl_GetVar(interp, "room_native_error", TCL_GLOBAL_ONLY), TCL_VOLATILE);
+        return TCL_ERROR;
+      }
+#endif
       Tcl_SetResult(interp, my_itoa(saved), TCL_VOLATILE);
     }
 

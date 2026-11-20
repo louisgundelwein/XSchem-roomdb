@@ -49,5 +49,8 @@ make_base=$(flags base); make_new=$(flags new)
 [[ -n $make_base ]] || { echo "No make flags found"; exit 1; }
 if [[ $make_base == "$make_new" ]]; then echo "identical: make CFLAGS/LDFLAGS without ROOM_PREFIX"
 else echo "DIFFERENT: make flags"; status=1; fi
+make_env=$(export ROOM_PREFIX=/nonexistent; flags new)
+if [[ $make_base == "$make_env" ]]; then echo "identical: make CFLAGS/LDFLAGS with ROOM_PREFIX only in the environment"
+else echo "DIFFERENT: ROOM_PREFIX in the environment changes make flags"; status=1; fi
 [[ $status == 0 ]] && echo "ISOLATION OK: $commit vs $base" || echo "ISOLATION FAILED"
 exit $status

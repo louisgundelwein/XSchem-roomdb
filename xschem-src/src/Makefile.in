@@ -37,8 +37,9 @@ all: xschem rawtovcd
 
 include $(ROOT)/Makefile.conf
 
-# Opt in at make time with ROOM_PREFIX pointing to the typed adapter install.
-ifneq ($(ROOM_PREFIX),)
+# Opt in on the make command line with ROOM_PREFIX pointing to the typed adapter install;
+# a ROOM_PREFIX in the environment is ignored.
+ifeq ($(origin ROOM_PREFIX),command line)
 CFLAGS += -DXSCHEM_HAS_ROOM -I$(ROOM_PREFIX)/include
 LDFLAGS += -L$(ROOM_PREFIX)/lib -Wl,-rpath,$(ROOM_PREFIX)/lib -lroom_xschem
 endif
