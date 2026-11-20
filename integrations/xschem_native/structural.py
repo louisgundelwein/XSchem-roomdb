@@ -92,6 +92,15 @@ if {![info exists ::alerted] || ![string match "*cannot be saved*" $::alerted]} 
 if {![xschem get modified]} { error "editor lost its dirty state" }
 puts "PASS refused Ctrl+S shows dialog: [string range $::alerted 0 60]..."
 '''),
+    ('read-only file refuses save', '''
+file attributes $::env(DOC) -permissions 0444
+xschem setprop instance R1 value 333
+set refused [catch {xschem save} diagnostic]
+file attributes $::env(DOC) -permissions 0644
+if {!$refused || ![string match "*read-only*" $diagnostic]} { error "save over a read-only file: $diagnostic" }
+if {![xschem get modified]} { error "editor lost its dirty state" }
+puts "PASS read-only .room refuses save: [string range $diagnostic 0 40]..."
+'''),
 ]
 
 FLOW_WRAPPER = '''if {[catch {
