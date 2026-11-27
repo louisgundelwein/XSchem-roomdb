@@ -389,7 +389,8 @@ static int room_stage_pins(void)
 
 /* Resolve net names as the netlister does, so wires carry the names Xschem shows (a join of D
  * and #net2 saves as D without a netlist run). A wire whose label was made up (#netN, or none)
- * and still is keeps it: Xschem renumbers made-up names on unrelated edits. */
+ * and still is keeps it as last saved: Xschem renumbers made-up names on unrelated edits and
+ * on every netlist run. */
 static void room_resolve_net_names(void)
 {
   int i;
@@ -398,9 +399,23 @@ static void room_resolve_net_names(void)
   xctx->prep_net_structs = xctx->prep_hi_structs = 0;
   prepare_netlist_structs(0);
   for(i = 0; i < xctx->wires; ++i) {
-    const char *node = xctx->wire[i].node, *old = get_tok_value(before[i], "lab", 0);
-    if((!node || node[0] == '#') && (!old[0] || old[0] == '#'))
-      my_strdup(_ALLOC_ID_, &xctx->wire[i].prop_ptr, before[i]);
+    const char *node = xctx->wire[i].node;
+    char *saved = NULL, *old = NULL;
+    rx_string attributes;
+    my_strdup2(_ALLOC_ID_, &old, get_tok_value(before[i], "lab", 0));
+    if((!node || node[0] == '#') && (!old[0] || old[0] == '#')) {
+      if(rx_saved_attributes(xctx->room_document, xctx->wire[i].room_id, &attributes)) {
+        char *decoded = room_decode(attributes);
+        my_strdup2(_ALLOC_ID_, &saved, get_tok_value(decoded, "lab", 0));
+        my_free(_ALLOC_ID_, &decoded);
+      }
+      if(saved && (!saved[0] || saved[0] == '#') && strcmp(saved, old))
+        my_strdup(_ALLOC_ID_, &xctx->wire[i].prop_ptr, subst_token(before[i], "lab", saved));
+      else
+        my_strdup(_ALLOC_ID_, &xctx->wire[i].prop_ptr, before[i]);
+    }
+    my_free(_ALLOC_ID_, &saved);
+    my_free(_ALLOC_ID_, &old);
     my_free(_ALLOC_ID_, &before[i]);
   }
   my_free(_ALLOC_ID_, &before);
