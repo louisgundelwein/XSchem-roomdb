@@ -20,8 +20,9 @@ Every wire, line, box, arc, polygon, text and instance has a `room_id` field (on
 builds). Load fills it from the ROOM record. Each object Xschem creates (placement,
 drawing, paste, copy, wire splitting, file merge) gets a fresh editor-local id
 (`RX_LOCAL_ID` bit set), so copies never repeat an id. Moves, edits and reordering keep the
-id. Memory undo copies it with the object. Disk undo stores the ids in
-`undo<n>.room_ids` next to each undo file; if they cannot be restored exactly, saving is
+id. Memory undo copies it with the object. Disk undo files of a ROOM document keep the
+loaded versions and write numbers with 17 digits, so undo restores them exactly; ordinary
+`.sch` saves keep 16. Disk undo stores the ids in `undo<n>.room_ids` next to each undo file; if they cannot be restored exactly, saving is
 refused until the document is reloaded. Save sends every object's id; the adapter maps
 local ids to ROOM ids, so undo across saves restores the same ids. Cut and paste keeps ids
 within one document session: the clipboard gets a sidecar `.clipboard.sch.room_ids`, and a
@@ -102,9 +103,11 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
 - `freedraw.py`: edits checked without Xschem's ROOM reader: the `room_to_xschem` export's
   netlist must equal the editor's, and ROOM net names must group wires like Xschem. Cases on
   `fixtures/star.sch` (a pin with three wires): stretch move, rotate, copy of a wired group,
-  delete of a wired device, a T junction; on `cmos_inv`: no reuse of deleted ids after reopen,
-  a parameter edit changing no other record, `gnd.sym` placement, a stale save from a second editor;
-  on `two_rails.sch`: a refused power-ground join recovered by undo.
+  delete of a wired device, a T junction, a move that detaches a device from its wires; on
+  `cmos_inv`: no reuse of deleted ids after reopen, a parameter edit (after a netlist run) and a
+  disk undo changing no other record, `gnd.sym` placement, a stale save from a second editor;
+  on `supplies.sch`: a converted schematic with `gnd.sym` and `vdd.sym`; on `two_rails.sch`: a
+  refused power-ground join recovered by undo.
 - `blockers.tcl` (run with `REVIEW_FILE`): undo after a saved move in both undo backends,
   and exact quotes, backslashes and braces.
 - `isolation-check.sh`: every C source differing from `d73ae80` preprocesses identically
@@ -112,4 +115,5 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
   environment.
 - `room_probe.cpp` is the helper the Python checks compile: it builds fixtures, prints hashes
   of everything outside schematic views plus schematic object ids, prints nets and decoded
-  schematic objects, and sets net types or adds wire-less nets as another tool would.
+  schematic objects, and sets net types, adds wire-less nets or sets shape properties as
+  another tool would.

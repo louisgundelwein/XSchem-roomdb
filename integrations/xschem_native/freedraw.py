@@ -190,11 +190,22 @@ def case_id_reuse(doc):
     require(r7 not in doc.objects(), f'deleted R7 id {r7[1]} now belongs to {doc.objects().get(r7)}')
 
 
-def case_untouched(doc):
+def only_r1_changes(doc, edit):
     old = doc.objects()
-    doc.save('xschem setprop instance R1 value 4.7k')
+    doc.save(edit)
     changed = [f'{old[k]} -> {doc.objects().get(k)}' for k in old if '{name=R1}' not in old[k] and old[k] != doc.objects().get(k)]
     require(not changed, 'records nobody edited changed: ' + '; '.join(changed))
+
+
+def case_untouched(doc):
+    only_r1_changes(doc, 'xschem setprop instance R1 value 4.7k')
+
+
+def case_disk_undo(doc):
+    # An arc radius another tool wrote with 17 digits: Xschem's %.16g undo files would round it.
+    doc.ctx.probe('setshape', doc.path, 'arc.radius', '14142.135623730952')
+    only_r1_changes(doc, 'xschem undo_type disk\nxschem setprop instance R1 value 720\n'
+                         'xschem move_instance R1 999 - - -\nxschem undo')
 
 
 def case_gnd(doc):
@@ -249,6 +260,7 @@ CASES = [
     ('T junction drawn onto an unlabelled wire', 'star', case_tee),
     ('deleted ids are not given to new objects after reopen', 'cmos', case_id_reuse),
     ('a parameter edit leaves every other record unchanged', 'cmos', case_untouched),
+    ('a disk undo leaves every other record unchanged', 'cmos', case_disk_undo),
     ('placing a ground symbol (gnd.sym) saves', 'cmos', case_gnd),
     ('a converted schematic with gnd.sym and vdd.sym opens and saves', 'supplies', case_supplies),
     ("a second editor's stale save is refused; the first save stays", 'cmos', case_concurrent),

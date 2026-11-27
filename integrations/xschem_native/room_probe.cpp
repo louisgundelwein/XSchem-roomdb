@@ -6,6 +6,8 @@
 //   room_probe objects <file.room>       every schematic shape and instance: id, geometry, properties
 //   room_probe settype <file.room> <net> <type>          set a net's signal type, as another tool
 //   room_probe addnet <file.room> <name> <type> <x,y>... add a net without wires, as another tool
+//   room_probe setshape <file.room> <property> <value>   set that property on every schematic shape
+//                                                        holding it, as another tool
 #include "database.h"
 #include "serialization.h"
 #include "room_file_io.h"
@@ -165,8 +167,14 @@ int main(int argc, char **argv)
             }
             block.nets().push_back(net);
         });
+        if (mode == "setshape" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
+            int set = 0;
+            for (auto &shape : block.shapes())
+                for (auto &p : shape.properties()) if (p.name == argv[3]) { p.value = argv[4]; ++set; }
+            if (!set) throw std::runtime_error(std::string("No shape has ") + argv[3]);
+        });
         std::cerr << "usage: room_probe make <in.sch> <out.room> | regions|nets|objects <file.room> | settype <file.room> <net> <type>"
-                     " | addnet <file.room> <name> <type> <x,y>...\n";
+                     " | addnet <file.room> <name> <type> <x,y>... | setshape <file.room> <property> <value>\n";
     } catch (const std::exception &e) { std::cerr << e.what() << '\n'; }
     return 2;
 }
