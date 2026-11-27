@@ -8,7 +8,8 @@ Every session is a new Xschem process (close and reopen). After each saved sessi
           (a reader that merges ROOM nets by name sees Xschem's connectivity)
 Cases add their own checks on the decoded objects (room_probe objects) and on refusals.
 Fixtures: fixtures/star.sch (R1's top pin has three wires: to a VDD label, to R3, to R2; R1 and
-R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch, cmos_inv.
+R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch,
+fixtures/supplies.sch (vdd.sym and two gnd.sym), cmos_inv.
 """
 import argparse
 import os
@@ -190,6 +191,12 @@ def case_gnd(doc):
     doc.save('xschem instance gnd.sym 480 -100 0 0 {name=l10 lab=GND}\nxschem wire 480 -100 480 -150')
 
 
+def case_supplies(doc):
+    doc.save('xschem setprop instance R1 value 2k')
+    symbols = sorted(re.search(r' (\S+\.sym) ', l).group(1) for l in doc.objects().values() if l.startswith('instance'))
+    require(symbols == ['capa.sym', 'gnd.sym', 'gnd.sym', 'res.sym', 'vdd.sym'], f'symbols changed: {symbols}')
+
+
 def case_concurrent(doc):
     script = doc.dir / 'a.tcl'
     script.write_text(WRAPPER % CONCURRENT_A)
@@ -232,6 +239,7 @@ CASES = [
     ('deleted ids are not given to new objects after reopen', 'cmos', case_id_reuse),
     ('a parameter edit leaves every other record unchanged', 'cmos', case_untouched),
     ('placing a ground symbol (gnd.sym) saves', 'cmos', case_gnd),
+    ('a converted schematic with gnd.sym and vdd.sym opens and saves', 'supplies', case_supplies),
     ("a second editor's stale save is refused; the first save stays", 'cmos', case_concurrent),
     ('power-ground join refused; undo, then the save succeeds', 'two', case_role_conflict),
 ]
@@ -265,7 +273,7 @@ def main():
              room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto', '-lz'], ctx.env, ctx.work)
         ctx.probe = lambda *a: run([ctx.probe_bin, *a], ctx.env, ctx.work)
         fixtures = Path(__file__).with_name('fixtures')
-        ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch',
+        ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch', 'supplies': fixtures / 'supplies.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
