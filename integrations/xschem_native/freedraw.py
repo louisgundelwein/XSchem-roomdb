@@ -9,7 +9,8 @@ Every session is a new Xschem process (close and reopen). After each saved sessi
 Cases add their own checks on the decoded objects (room_probe objects) and on refusals.
 Fixtures: fixtures/star.sch (R1's top pin has three wires: to a VDD label, to R3, to R2; R1 and
 R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch,
-fixtures/supplies.sch (vdd.sym and two gnd.sym), fixtures/launcher_tb.sch (launcher.sym), cmos_inv.
+fixtures/supplies.sch (vdd.sym and two gnd.sym), fixtures/launcher_tb.sch (launcher.sym),
+fixtures/crossing_pin.sch (R9's pin where two wires cross), cmos_inv.
 """
 import argparse
 import os
@@ -265,6 +266,21 @@ def case_pin_on_wire(doc):
     require(any((150, -60) in points for points in vdd), f'R9 pin (150, -60) is in no VDD net: {doc.nets()}')
 
 
+def case_pin_on_crossing(doc):
+    # R9's top pin lies where two wires cross. Xschem gives the pin one wire's net and keeps the other
+    # wire (to RB) apart; ROOM must not join them. consistent() compares ROOM nets with Xschem's names.
+    doc.save('xschem setprop instance RA value 3k')
+
+
+def case_other_tool_term(doc):
+    # Another tool connected to the middle of Xschem's VDD wire (no Xschem pin there). A save that
+    # touches no wire must leave that net as it was.
+    doc.ctx.probe('addterm', doc.path, 'VDD', '0,-60')
+    before = doc.nets()
+    doc.save('xschem setprop instance C1 value 2p')
+    require(doc.nets() == before, f'nets changed by an edit that touched no wire:\n{before}\n{doc.nets()}')
+
+
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
@@ -282,6 +298,8 @@ CASES = [
     ('power-ground join refused; undo, then the save succeeds', 'two', case_role_conflict),
     ('a converted schematic with launcher.sym opens and saves', 'launcher', case_launcher),
     ('a device pin placed on the middle of a wire joins its ROOM net', 'supplies', case_pin_on_wire),
+    ('a pin where two wires cross does not join them (as Xschem)', 'crossing', case_pin_on_crossing),
+    ("another tool's term on a wire's middle survives a save that touches no wire", 'supplies', case_other_tool_term),
 ]
 
 
@@ -314,7 +332,7 @@ def main():
         ctx.probe = lambda *a: run([ctx.probe_bin, *a], ctx.env, ctx.work)
         fixtures = Path(__file__).with_name('fixtures')
         ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch', 'supplies': fixtures / 'supplies.sch',
-                       'launcher': fixtures / 'launcher_tb.sch',
+                       'launcher': fixtures / 'launcher_tb.sch', 'crossing': fixtures / 'crossing_pin.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}

@@ -167,6 +167,15 @@ int main(int argc, char **argv)
             }
             block.nets().push_back(net);
         });
+        if (mode == "addterm" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
+            const std::string point = argv[4];
+            const auto comma = point.find(',');
+            for (auto &n : block.nets()) if (n.name() == argv[3]) {
+                n.terms().emplace_back(argv[3], 0, room::Point{std::stoll(point.substr(0, comma)) * 1000, std::stoll(point.substr(comma + 1)) * 1000});
+                return;
+            }
+            throw std::runtime_error(std::string("No net ") + argv[3]);
+        });
         if (mode == "setshape" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
             int set = 0;
             for (auto &shape : block.shapes())
@@ -174,7 +183,7 @@ int main(int argc, char **argv)
             if (!set) throw std::runtime_error(std::string("No shape has ") + argv[3]);
         });
         std::cerr << "usage: room_probe make <in.sch> <out.room> | regions|nets|objects <file.room> | settype <file.room> <net> <type>"
-                     " | addnet <file.room> <name> <type> <x,y>... | setshape <file.room> <property> <value>\n";
+                     " | addnet <file.room> <name> <type> <x,y>... | addterm <file.room> <net> <x,y> | setshape <file.room> <property> <value>\n";
     } catch (const std::exception &e) { std::cerr << e.what() << '\n'; }
     return 2;
 }
