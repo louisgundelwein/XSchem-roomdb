@@ -250,6 +250,21 @@ xschem undo
     require(re.search(r' VDD power ', types) and re.search(r' OUT ground ', types), 'signal types lost after recovery:\n' + types)
 
 
+def case_launcher(doc):
+    # Xschem's stock launcher.sym (in about a third of real testbenches) must open like gnd.sym.
+    doc.save('xschem setprop instance R1 value 2k')
+    symbols = sorted(re.search(r' (\S+\.sym) ', l).group(1) for l in doc.objects().values() if l.startswith('instance'))
+    require(symbols == ['gnd.sym', 'launcher.sym', 'res.sym', 'vdd.sym'], f'symbols changed: {symbols}')
+
+
+def case_pin_on_wire(doc):
+    # Xschem connects a pin that lands on the middle of a wire; ROOM must hold that connection.
+    doc.save('xschem wire 0 -60 300 -60\nxschem instance res.sym 150 -30 0 0 {name=R9 value=9k}\n'
+             'xschem wire 150 0 150 40\nxschem instance gnd.sym 150 40 0 0 {name=l9 lab=GND}')
+    vdd = [points for name, points in doc.nets() if name == 'VDD']
+    require(any((150, -60) in points for points in vdd), f'R9 pin (150, -60) is in no VDD net: {doc.nets()}')
+
+
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
@@ -265,6 +280,8 @@ CASES = [
     ('a converted schematic with gnd.sym and vdd.sym opens and saves', 'supplies', case_supplies),
     ("a second editor's stale save is refused; the first save stays", 'cmos', case_concurrent),
     ('power-ground join refused; undo, then the save succeeds', 'two', case_role_conflict),
+    ('a converted schematic with launcher.sym opens and saves', 'launcher', case_launcher),
+    ('a device pin placed on the middle of a wire joins its ROOM net', 'supplies', case_pin_on_wire),
 ]
 
 
@@ -297,6 +314,7 @@ def main():
         ctx.probe = lambda *a: run([ctx.probe_bin, *a], ctx.env, ctx.work)
         fixtures = Path(__file__).with_name('fixtures')
         ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch', 'supplies': fixtures / 'supplies.sch',
+                       'launcher': fixtures / 'launcher.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
