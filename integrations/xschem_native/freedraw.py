@@ -9,7 +9,7 @@ Every session is a new Xschem process (close and reopen). After each saved sessi
 Cases add their own checks on the decoded objects (room_probe objects) and on refusals.
 Fixtures: fixtures/star.sch (R1's top pin has three wires: to a VDD label, to R3, to R2; R1 and
 R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch,
-fixtures/supplies.sch (vdd.sym and two gnd.sym), cmos_inv.
+fixtures/supplies.sch (vdd.sym and two gnd.sym), fixtures/launcher_tb.sch (launcher.sym), cmos_inv.
 """
 import argparse
 import os
@@ -314,7 +314,7 @@ def main():
         ctx.probe = lambda *a: run([ctx.probe_bin, *a], ctx.env, ctx.work)
         fixtures = Path(__file__).with_name('fixtures')
         ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch', 'supplies': fixtures / 'supplies.sch',
-                       'launcher': fixtures / 'launcher.sch',
+                       'launcher': fixtures / 'launcher_tb.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
