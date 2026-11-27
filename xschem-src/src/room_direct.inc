@@ -295,7 +295,6 @@ static int room_check_record(void *user, const rx_record *r)
 {
   int ok = 1;
   char *text = room_decode(r->text), *attrs = room_decode(r->attributes);
-  (void)user;
   if(strchr("LBAP", r->kind) && r->layer >= cadlayers) {
     room_failure(NULL, "ROOM object uses an unavailable Xschem layer"); ok = 0;
   } else if(r->kind == 'C') {
@@ -314,6 +313,7 @@ static int room_check_record(void *user, const rx_record *r)
       room_failure(NULL, "Embedded symbols are unsupported for ROOM"); ok = 0;
     }
   }
+  if(!ok && user) *(int *)user = 1;
   my_free(_ALLOC_ID_, &text); my_free(_ALLOC_ID_, &attrs); return ok;
 }
 
@@ -347,7 +347,7 @@ static int room_install_record(void *user, const rx_record *r)
 static rx_document *room_prepare(const char *path)
 {
   rx_document *doc = NULL; rx_error *error = NULL;
-  Tcl_CmdInfo command;
+  Tcl_CmdInfo command; int refused = 0;
   Tcl_UnsetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
   if(Tcl_GetCommandInfo(interp, "room_ensure_loaded", &command)) {
     room_failure(NULL, "Native ROOM and legacy room.tcl cannot run together; use a clean rcfile"); return NULL;
@@ -355,8 +355,11 @@ static rx_document *room_prepare(const char *path)
   if(!rx_open(room_string(path), &doc, &error)) {
     room_failure(error, "Cannot open ROOM"); return NULL;
   }
-  if(!rx_read(doc, room_string(""), room_check_record, NULL, &error)) {
-    room_failure(error, "Cannot load ROOM (see symbol diagnostic above)"); rx_close(doc); return NULL;
+  if(!rx_read(doc, room_string(""), room_check_record, &refused, &error)) {
+    /* A refused record already reported its own reason. */
+    if(refused) rx_error_free(error);
+    else room_failure(error, "Cannot load ROOM");
+    rx_close(doc); return NULL;
   }
   return doc;
 }
