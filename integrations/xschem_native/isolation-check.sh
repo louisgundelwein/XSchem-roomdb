@@ -5,7 +5,7 @@
 set -euo pipefail
 out=${1:?output directory}
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-base=${BASE:-f97e81c456cd1b6347bf780b3860f43316560034}
+base=${BASE:-d73ae80f67689c979bc789c9d430f1e7490b6c87}
 commit=$(git -C "$repo" rev-parse --verify "${2:-HEAD}^{commit}")
 mkdir -p "$out"
 out=$(cd "$out" && pwd)

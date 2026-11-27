@@ -65,7 +65,7 @@ make -j16 ROOM_PREFIX="$P/install/$V/room" && make install ROOM_PREFIX="$P/insta
 ```
 
 `ROOM_PREFIX` is a make command-line switch (the environment is ignored); without it no
-ROOM header or library is used and the build preprocesses identically to upstream `f97e81c`.
+ROOM header or library is used and the build preprocesses identically to upstream `d73ae80`.
 
 ## Checks
 
@@ -107,7 +107,7 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
   on `two_rails.sch`: a refused power-ground join recovered by undo.
 - `blockers.tcl` (run with `REVIEW_FILE`): undo after a saved move in both undo backends,
   and exact quotes, backslashes and braces.
-- `isolation-check.sh`: every C source differing from `f97e81c` preprocesses identically
+- `isolation-check.sh`: every C source differing from `d73ae80` preprocesses identically
   without `XSCHEM_HAS_ROOM`, and the make flags match, also with `ROOM_PREFIX` only in the
   environment.
 - `room_probe.cpp` is the helper the Python checks compile: it builds fixtures, prints hashes
