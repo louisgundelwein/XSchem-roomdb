@@ -281,27 +281,22 @@ def case_other_tool_term(doc):
     require(doc.nets() == before, f'nets changed by an edit that touched no wire:\n{before}\n{doc.nets()}')
 
 
-def xschem_pin_net(doc, inst, pin):
-    """Xschem's resolved net of one instance pin and the pin's point, from a fresh process."""
-    _, out, _ = doc.xschem(f'xschem netlist $::env(BEFORE)\nputs "NODE [xschem instance_net {inst} {pin}]"\n'
-                           f'puts "AT [xschem instance_pin_coord {inst} name {pin}]"')
-    node = next(l.split()[1] for l in out.splitlines() if l.startswith('NODE '))
-    at = next(l.split()[2:4] for l in out.splitlines() if l.startswith('AT '))
-    return node, tuple(int(float(v)) for v in at)
-
-
 def room_nets_at(doc, point):
     return sorted(name for name, points in doc.nets() if point in points)
 
 
 def case_review_crossing_label_order(doc):
-    # Label A comes first among instances, label B's wire comes first among wires; R9's pin sits on
-    # the crossing. Xschem names the pin from the first label instance (A). A wire edit on B rebuilds.
-    doc.save('xschem instance lab_pin.sym 0 -130 0 0 {name=l1 sig_type=std_logic lab=A}\n'
-             'xschem instance lab_pin.sym -100 -30 0 0 {name=l2 sig_type=std_logic lab=B}\n'
-             'xschem wire -100 -30 100 -30\nxschem wire 0 -130 0 -10')
-    node, at = xschem_pin_net(doc, 'R9', 'P')
-    require(room_nets_at(doc, at) == [node], f'R9 pin {at}: Xschem net {node}, ROOM nets {room_nets_at(doc, at)}')
+    # Label A's wire and label B's wire cross on R9's pin: a short between two named nets. The save is
+    # refused with both names and the point; the file stays as it was and the editor keeps its edit.
+    before = doc.path.read_bytes()
+    _, out, _ = doc.xschem('xschem instance lab_pin.sym 0 -130 0 0 {name=l1 sig_type=std_logic lab=A}\n'
+                           'xschem instance lab_pin.sym -100 -30 0 0 {name=l2 sig_type=std_logic lab=B}\n'
+                           'xschem wire -100 -30 100 -30\nxschem wire 0 -130 0 -10\nxschem netlist $::env(BEFORE)\n'
+                           'if {![catch {xschem save} d]} { error "short saved" }\n'
+                           'if {![xschem get modified]} { error "editor lost its edit" }\nputs "REFUSED $d"')
+    refusal = next((l for l in out.splitlines() if l.startswith('REFUSED ')), '')
+    require(all(s in refusal for s in ('(0, -30)', 'nets A and B', 'short Xschem also reports')), f'refusal: {out[-400:]}')
+    require(doc.path.read_bytes() == before, 'file changed by a refused save')
 
 
 def case_review_label_on_crossing(doc):
@@ -383,7 +378,7 @@ CASES = [
     ('a device pin placed on the middle of a wire joins its ROOM net', 'supplies', case_pin_on_wire),
     ('a pin where two wires cross does not join them (as Xschem)', 'crossing', case_pin_on_crossing),
     ("another tool's term on a wire's middle survives a save that touches no wire", 'supplies', case_other_tool_term),
-    ('review: pin on a crossing of two labelled nets follows label order', 'crossing_labels', case_review_crossing_label_order),
+    ('review: pin on a crossing of two labelled nets is refused', 'crossing_labels', case_review_crossing_label_order),
     ('review: label on a crossing', 'crossing_label_on', case_review_label_on_crossing),
     ("review: other tool's term under a new wire end", 'supplies', case_review_foreign_under_wire_end),
     ("review: other tool's term under a new wire middle", 'supplies', case_review_foreign_under_wire_middle),
