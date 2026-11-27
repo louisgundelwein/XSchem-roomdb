@@ -281,6 +281,89 @@ def case_other_tool_term(doc):
     require(doc.nets() == before, f'nets changed by an edit that touched no wire:\n{before}\n{doc.nets()}')
 
 
+def xschem_pin_net(doc, inst, pin):
+    """Xschem's resolved net of one instance pin and the pin's point, from a fresh process."""
+    _, out, _ = doc.xschem(f'xschem netlist $::env(BEFORE)\nputs "NODE [xschem instance_net {inst} {pin}]"\n'
+                           f'puts "AT [xschem instance_pin_coord {inst} name {pin}]"')
+    node = next(l.split()[1] for l in out.splitlines() if l.startswith('NODE '))
+    at = next(l.split()[2:4] for l in out.splitlines() if l.startswith('AT '))
+    return node, tuple(int(float(v)) for v in at)
+
+
+def room_nets_at(doc, point):
+    return sorted(name for name, points in doc.nets() if point in points)
+
+
+def case_review_crossing_label_order(doc):
+    # Label A comes first among instances, label B's wire comes first among wires; R9's pin sits on
+    # the crossing. Xschem names the pin from the first label instance (A). A wire edit on B rebuilds.
+    doc.save('xschem instance lab_pin.sym 0 -130 0 0 {name=l1 sig_type=std_logic lab=A}\n'
+             'xschem instance lab_pin.sym -100 -30 0 0 {name=l2 sig_type=std_logic lab=B}\n'
+             'xschem wire -100 -30 100 -30\nxschem wire 0 -130 0 -10')
+    node, at = xschem_pin_net(doc, 'R9', 'P')
+    require(room_nets_at(doc, at) == [node], f'R9 pin {at}: Xschem net {node}, ROOM nets {room_nets_at(doc, at)}')
+
+
+def case_review_label_on_crossing(doc):
+    # A label placed on a crossing names both wires in Xschem: ROOM keeps two nets that both carry
+    # the label's name (accepted), the label's term on one of them.
+    doc.save('xschem instance lab_pin.sym 0 -30 0 0 {name=l1 sig_type=std_logic lab=X}')
+    x = [points for name, points in doc.nets() if name == 'X']
+    require(len(x) == 2 and sum((0, -30) in points for points in x) == 1, f'label on a crossing: {doc.nets()}')
+
+
+def case_review_foreign_under_wire_end(doc):
+    # Another tool's VDD term at (0,-60); VDD's wire is deleted and a new wire ends there: refused, file kept.
+    doc.ctx.probe('addterm', doc.path, 'VDD', '0,-60')
+    before = doc.path.read_bytes()
+    status, out, _ = doc.xschem('xschem select wire 0\nxschem delete\nxschem wire -100 -60 0 -60' + SAVE, check=False)
+    require(status != 0 and 'into two nets' in out and doc.path.read_bytes() == before, f'not refused: {out[-300:]}')
+
+
+def case_review_foreign_under_wire_middle(doc):
+    # Same, but the new wire passes through (0,-60): saved; the term stays with VDD's successor only.
+    # A later Xschem pin at that point is refused (point in two nets), not stored twice.
+    doc.ctx.probe('addterm', doc.path, 'VDD', '0,-60')
+    doc.save('xschem select wire 0\nxschem delete\nxschem wire -100 -60 100 -60')
+    require(len(room_nets_at(doc, (0, -60))) == 1, f'term at (0,-60): {doc.nets()}')
+    before = doc.path.read_bytes()
+    status, out, _ = doc.xschem('xschem instance res.sym 0 -30 0 0 {name=R5 value=5k}' + SAVE, check=False)
+    require(status != 0 and 'into two nets' in out and doc.path.read_bytes() == before, f'not refused: {out[-300:]}')
+
+
+def case_review_undo_across_save(doc):
+    # Another tool's term; a wire edit saved; undo; save again; reopen: term kept, nets as Xschem.
+    doc.ctx.probe('addterm', doc.path, 'VDD', '0,-60')
+    first = doc.nets()
+    doc.save('xschem wire 200 -30 300 -30' + SAVE + 'xschem undo\n')
+    require(room_nets_at(doc, (0, -60)) == ['VDD'], f'term lost: {doc.nets()}')
+    require(doc.nets() == first, f'nets after undo across save differ from the start:\n{first}\n{doc.nets()}')
+
+
+def term_survives(doc, flow):
+    # Another tool's VDD term at (0,-60); `flow`, then a wire edit on VDD and a save; reopen.
+    doc.ctx.probe('addterm', doc.path, 'VDD', '0,-60')
+    doc.save(flow + '\nxschem wire 200 -30 300 -30')
+    require(room_nets_at(doc, (0, -60)) == ['VDD'], f'term not on VDD after save: {doc.nets()}')
+    doc.save('xschem wire 300 -30 300 -80')
+    require(room_nets_at(doc, (0, -60)) == ['VDD'], f'term not on VDD after second save: {doc.nets()}')
+
+
+def case_review_reload(doc):
+    term_survives(doc, 'xschem setprop instance R1 value 2k\nxschem save\nxschem reload')
+
+
+def case_review_descend_symbol(doc):
+    term_survives(doc, 'xschem select instance R1\nxschem descend_symbol\nxschem go_back')
+
+
+def case_review_second_tab(doc):
+    other = doc.dir / 'other.room'
+    doc.ctx.probe('make', doc.ctx.sources['star'], other)
+    term_survives(doc, f'xschem new_schematic create {{}} {other}\nxschem wire 500 500 600 500\n'
+                       'xschem new_schematic switch .drw')
+
+
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
@@ -300,6 +383,14 @@ CASES = [
     ('a device pin placed on the middle of a wire joins its ROOM net', 'supplies', case_pin_on_wire),
     ('a pin where two wires cross does not join them (as Xschem)', 'crossing', case_pin_on_crossing),
     ("another tool's term on a wire's middle survives a save that touches no wire", 'supplies', case_other_tool_term),
+    ('review: pin on a crossing of two labelled nets follows label order', 'crossing_labels', case_review_crossing_label_order),
+    ('review: label on a crossing', 'crossing_label_on', case_review_label_on_crossing),
+    ("review: other tool's term under a new wire end", 'supplies', case_review_foreign_under_wire_end),
+    ("review: other tool's term under a new wire middle", 'supplies', case_review_foreign_under_wire_middle),
+    ('review: undo across save keeps nets', 'supplies', case_review_undo_across_save),
+    ('review: reload keeps loaded pins in sync', 'supplies', case_review_reload),
+    ('review: edit symbol and return keeps loaded pins in sync', 'supplies', case_review_descend_symbol),
+    ('review: a second tab keeps loaded pins in sync', 'supplies', case_review_second_tab),
 ]
 
 
@@ -333,6 +424,7 @@ def main():
         fixtures = Path(__file__).with_name('fixtures')
         ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch', 'supplies': fixtures / 'supplies.sch',
                        'launcher': fixtures / 'launcher_tb.sch', 'crossing': fixtures / 'crossing_pin.sch',
+                       'crossing_labels': fixtures / 'crossing_labels.sch', 'crossing_label_on': fixtures / 'crossing_label_on.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
