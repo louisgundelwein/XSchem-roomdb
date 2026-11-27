@@ -3097,6 +3097,13 @@ static void save_embedded_symbol(xSymbol *s, FILE *fd)
   }
 }
 
+#ifdef XSCHEM_HAS_ROOM
+/* Set while writing a disk undo snapshot of a ROOM document: it keeps the loaded versions and
+ * writes doubles with 17 digits, so undo restores them exactly (ROOM compares exactly). */
+static int room_preserve_versions;
+#define ROOM_DIGITS (room_preserve_versions ? 17 : 16)
+#endif
+
 static void save_inst(FILE *fd, int select_only)
 {
  int i, oldversion;
@@ -3125,7 +3132,11 @@ static void save_inst(FILE *fd, int select_only)
   } else {
     save_ascii_string(inst[i].name, fd, 0);
   }
+#ifdef XSCHEM_HAS_ROOM
+  fprintf(fd, " %.*g %.*g %hd %hd ", ROOM_DIGITS, inst[i].x0, ROOM_DIGITS, inst[i].y0, inst[i].rot, inst[i].flip);
+#else
   fprintf(fd, " %.16g %.16g %hd %hd ",inst[i].x0, inst[i].y0, inst[i].rot, inst[i].flip );
+#endif
   save_ascii_string(inst[i].prop_ptr,fd, 1);
   if(ptr >= 0 && embedded_saved && !embedded_saved[ptr] && inst[i].embed) {
     embedded_saved[ptr] = 1;
@@ -3147,8 +3158,13 @@ static void save_wire(FILE *fd, int select_only)
  for(i=0;i<xctx->wires; ++i)
  {
    if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+  fprintf(fd, "N %.*g %.*g %.*g %.*g ", ROOM_DIGITS, ptr[i].x1, ROOM_DIGITS, ptr[i].y1,
+     ROOM_DIGITS, ptr[i].x2, ROOM_DIGITS, ptr[i].y2);
+#else
   fprintf(fd, "N %.16g %.16g %.16g %.16g ",ptr[i].x1, ptr[i].y1, ptr[i].x2,
      ptr[i].y2);
+#endif
   save_ascii_string(ptr[i].prop_ptr,fd, 1);
  }
 }
@@ -3163,9 +3179,14 @@ static void save_text(FILE *fd, int select_only)
    if (select_only && ptr[i].sel != SELECTED) continue;
   fprintf(fd, "T ");
   save_ascii_string(ptr[i].txt_ptr,fd, 0);
+#ifdef XSCHEM_HAS_ROOM
+  fprintf(fd, " %.*g %.*g %hd %hd %.*g %.*g ", ROOM_DIGITS, ptr[i].x0, ROOM_DIGITS, ptr[i].y0,
+   ptr[i].rot, ptr[i].flip, ROOM_DIGITS, ptr[i].xscale, ROOM_DIGITS, ptr[i].yscale);
+#else
   fprintf(fd, " %.16g %.16g %hd %hd %.16g %.16g ",
    ptr[i].x0, ptr[i].y0, ptr[i].rot, ptr[i].flip, ptr[i].xscale,
     ptr[i].yscale);
+#endif
   save_ascii_string(ptr[i].prop_ptr,fd, 1);
  }
 }
@@ -3182,7 +3203,11 @@ static void save_polygon(FILE *fd, int select_only)
        if (select_only && ptr[i].sel != SELECTED) continue;
       fprintf(fd, "P %d %d ", c,ptr[i].points);
       for(j=0;j<ptr[i].points; ++j) {
+#ifdef XSCHEM_HAS_ROOM
+        fprintf(fd, "%.*g %.*g ", ROOM_DIGITS, ptr[i].x[j], ROOM_DIGITS, ptr[i].y[j]);
+#else
         fprintf(fd, "%.16g %.16g ", ptr[i].x[j], ptr[i].y[j]);
+#endif
       }
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
@@ -3199,8 +3224,13 @@ static void save_arc(FILE *fd, int select_only)
      for(i=0;i<xctx->arcs[c]; ++i)
      {
        if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+      fprintf(fd, "A %d %.*g %.*g %.*g %.*g %.*g ", c, ROOM_DIGITS, ptr[i].x, ROOM_DIGITS, ptr[i].y,
+       ROOM_DIGITS, ptr[i].r, ROOM_DIGITS, ptr[i].a, ROOM_DIGITS, ptr[i].b);
+#else
       fprintf(fd, "A %d %.16g %.16g %.16g %.16g %.16g ", c,ptr[i].x, ptr[i].y,ptr[i].r,
        ptr[i].a, ptr[i].b);
+#endif
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
     }
@@ -3216,8 +3246,13 @@ static void save_box(FILE *fd, int select_only)
      for(i=0;i<xctx->rects[c]; ++i)
      {
        if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+      fprintf(fd, "B %d %.*g %.*g %.*g %.*g ", c, ROOM_DIGITS, ptr[i].x1, ROOM_DIGITS, ptr[i].y1,
+       ROOM_DIGITS, ptr[i].x2, ROOM_DIGITS, ptr[i].y2);
+#else
       fprintf(fd, "B %d %.16g %.16g %.16g %.16g ", c,ptr[i].x1, ptr[i].y1,ptr[i].x2,
        ptr[i].y2);
+#endif
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
     }
@@ -3233,8 +3268,13 @@ static void save_line(FILE *fd, int select_only)
      for(i=0;i<xctx->lines[c]; ++i)
      {
        if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+      fprintf(fd, "L %d %.*g %.*g %.*g %.*g ", c, ROOM_DIGITS, ptr[i].x1, ROOM_DIGITS, ptr[i].y1,
+       ROOM_DIGITS, ptr[i].x2, ROOM_DIGITS, ptr[i].y2);
+#else
       fprintf(fd, "L %d %.16g %.16g %.16g %.16g ", c,ptr[i].x1, ptr[i].y1,ptr[i].x2,
        ptr[i].y2 );
+#endif
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
     }
@@ -3242,7 +3282,6 @@ static void save_line(FILE *fd, int select_only)
 
 #ifdef XSCHEM_HAS_ROOM
 #include "room_direct.inc"
-static int room_preserve_versions;
 #endif
 
 static void write_xschem_file(FILE *fd)
