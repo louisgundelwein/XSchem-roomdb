@@ -25,12 +25,20 @@ def canonical(path):
 
 HERE = Path(__file__).parent
 
-# Accepted differences, by file name. A pin exactly on a wire crossing is a short Xschem reports itself;
-# compact ROOM storage (optimizePaths, unordered_map) reorders wires and Xschem puts the pin on the
-# first wire group by index. Any other difference fails; if one of these becomes identical, say so.
+# Accepted differences, by file name: reason, then the lines only in the .sch and only in the .room
+# netlist (canonical names). A pin exactly on a wire crossing is a short Xschem reports itself; compact
+# ROOM storage (optimizePaths, unordered_map) reorders wires and Xschem puts the pin on the first wire
+# group by index: R9's top pin joins RA's net from .sch but RB's from .room (R9 names net1 first, so
+# the change shows on RA and RB). Any other difference fails; if one becomes identical, say so.
 KNOWN_DIFFERENCES = {
-    'crossing_pin.sch': 'pin on a wire crossing (signal_short): compact ROOM save changes wire order',
+    'crossing_pin.sch': ('pin on a wire crossing (signal_short): compact ROOM save changes wire order',
+                         ['RA net1 GND 1k', 'RB VDD net2 2k'], ['RA net2 GND 1k', 'RB VDD net1 2k']),
 }
+
+
+def difference(a, b):
+    """Lines only in a and only in b, each in order."""
+    return [l for l in a if l not in b], [l for l in b if l not in a]
 
 
 def main():
@@ -76,6 +84,10 @@ set xschem_execute_scripts no
         if not a.exists() or not b.exists():
             raise RuntimeError(f'{source.name}: no netlist (sch={a.exists()} room={b.exists()}); see {case}')
         if canonical(a) != canonical(b) and source.name in KNOWN_DIFFERENCES:
+            if difference(canonical(a), canonical(b)) != KNOWN_DIFFERENCES[source.name][1:]:
+                import difflib
+                print('\n'.join(difflib.unified_diff(canonical(a), canonical(b), '.sch', '.room', lineterm='')))
+                raise RuntimeError(f'{source.name}: netlist from .room differs from .sch beyond the known difference')
             known.append(source.name)
             continue
         if canonical(a) != canonical(b):
@@ -89,7 +101,7 @@ set xschem_execute_scripts no
     for name, reason in refused:
         print(f'REFUSED {name}: {reason}')
     for name in known:
-        print(f'KNOWN DIFFERENCE {name}: {KNOWN_DIFFERENCES[name]}')
+        print(f'KNOWN DIFFERENCE {name}: {KNOWN_DIFFERENCES[name][0]}')
     print(f'{same} identical, {len(refused)} refused at open, {len(known)} known difference, 0 other differ; artifacts: {work}')
 
 
