@@ -147,6 +147,16 @@ def case_move_stretch(doc):
     require(len(moved) == 5, f'expected R1 and its 4 wires to change, got {moved}')
 
 
+def case_detach(doc):
+    old = doc.objects()
+    _, _, before = doc.xschem('xschem select instance R1\nxschem move_objects 0 40' + SAVE)
+    doc.consistent(before)
+    moved = [k for k in old if old[k] != doc.objects().get(k)]
+    require(moved == [k for k in old if '{name=R1}' in old[k]], f'expected only R1 to move, wires to stay; got {moved}')
+    _, _, reopened = doc.xschem('xschem netlist $::env(BEFORE)')
+    require(canonical(reopened) == canonical(before), 'netlist after reopen differs from the netlist before save')
+
+
 def case_rotate(doc):
     doc.save('xschem move_instance R2 - - 1 0')
 
@@ -232,6 +242,7 @@ xschem undo
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
+    ('a move that detaches a device from its wires saves and reopens identically', 'star', case_detach),
     ('rotate a wired device', 'star', case_rotate),
     ('copy and paste a wired group', 'star', case_copy_group),
     ('delete a device that has wires', 'star', case_delete_wired),
