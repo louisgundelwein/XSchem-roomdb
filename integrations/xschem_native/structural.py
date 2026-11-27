@@ -199,7 +199,7 @@ def main():
     probe = work / 'room_probe'
     run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
          f'-I{room}/include/ROOM/generated', Path(__file__).with_name('room_probe.cpp'), '-o', probe,
-         room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto'], env, work)
+         room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto', '-lz'], env, work)
     fixture = work / 'fixture.room'
     run([probe, 'make', source, fixture], env, work)
     rc = work / 'xschemrc'

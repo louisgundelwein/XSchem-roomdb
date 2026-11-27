@@ -73,7 +73,7 @@ def main():
     probe = work / 'room_probe'
     run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
          f'-I{room}/include/ROOM/generated', HERE / 'room_probe.cpp', '-o', probe,
-         room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto'], env, work)
+         room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto', '-lz'], env, work)
     rc = work / 'xschemrc'
     rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{install}/xschem/share/xschem/xschem_library/devices}}
 set XSCHEM_TMP_DIR {{{work}/tmp}}

@@ -262,7 +262,7 @@ def main():
         ctx.probe_bin = ctx.work / 'room_probe'
         run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
              f'-I{room}/include/ROOM/generated', Path(__file__).with_name('room_probe.cpp'), '-o', ctx.probe_bin,
-             room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto'], ctx.env, ctx.work)
+             room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto', '-lz'], ctx.env, ctx.work)
         ctx.probe = lambda *a: run([ctx.probe_bin, *a], ctx.env, ctx.work)
         fixtures = Path(__file__).with_name('fixtures')
         ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch',

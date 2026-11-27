@@ -8,6 +8,7 @@
 //   room_probe addnet <file.room> <name> <type> <x,y>... add a net without wires, as another tool
 #include "database.h"
 #include "serialization.h"
+#include "room_file_io.h"
 #include "xschem_importer.h"
 #include "object_ids.h"
 #include <capnp/serialize.h>
@@ -49,8 +50,7 @@ int make(const std::string &input, const std::string &output)
 
 int regions(const std::string &path)
 {
-    std::ifstream in(path, std::ios::binary);
-    std::string data((std::istreambuf_iterator<char>(in)), {});
+    const auto data = room::readRoomFileBytes(path);
     kj::ArrayInputStream input(kj::arrayPtr(reinterpret_cast<const kj::byte *>(data.data()), data.size()));
     capnp::InputStreamMessageReader reader(input);
     auto root = reader.getRoot<room::schema::Database>();
