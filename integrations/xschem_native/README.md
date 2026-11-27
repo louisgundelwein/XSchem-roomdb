@@ -76,6 +76,7 @@ python3 integrations/xschem_native/demo.py --root "$P" --variant $V
 python3 integrations/xschem_native/roundtrip.py --root "$P" --variant $V
 python3 integrations/xschem_native/large.py --root "$P" --variant $V [--existing file.room ...]
 python3 integrations/xschem_native/nets.py --root "$P" --variant $V
+python3 integrations/xschem_native/freedraw.py --root "$P" --variant $V
 integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
 ```
 
@@ -98,11 +99,17 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
   left on a pin, a stub on a pin of a VDD deleted earlier, another tool's net on a junction
   beside an unrelated edit; on `cmos_inv`, the saved name after joining D and `#net2` without
   netlisting, and a refused save after the clipboard id file could not be written.
+- `freedraw.py`: edits checked without Xschem's ROOM reader: the `room_to_xschem` export's
+  netlist must equal the editor's, and ROOM net names must group wires like Xschem. Cases on
+  `fixtures/star.sch` (a pin with three wires): stretch move, rotate, copy of a wired group,
+  delete of a wired device, a T junction; on `cmos_inv`: no reuse of deleted ids after reopen,
+  a parameter edit changing no other record, `gnd.sym` placement, a stale save from a second editor;
+  on `two_rails.sch`: a refused power-ground join recovered by undo.
 - `blockers.tcl` (run with `REVIEW_FILE`): undo after a saved move in both undo backends,
   and exact quotes, backslashes and braces.
 - `isolation-check.sh`: every C source differing from `f97e81c` preprocesses identically
   without `XSCHEM_HAS_ROOM`, and the make flags match, also with `ROOM_PREFIX` only in the
   environment.
-- `room_probe.cpp` is the helper `structural.py` and `nets.py` compile: it builds fixtures,
-  prints hashes of everything outside schematic views plus schematic object ids, prints nets,
-  and sets net types or adds wire-less nets as another tool would.
+- `room_probe.cpp` is the helper the Python checks compile: it builds fixtures, prints hashes
+  of everything outside schematic views plus schematic object ids, prints nets and decoded
+  schematic objects, and sets net types or adds wire-less nets as another tool would.

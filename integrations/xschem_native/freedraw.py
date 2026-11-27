@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Free drawing through real Xschem, checked from outside Xschem's direct ROOM reader.
+
+Every session is a new Xschem process (close and reopen). After each saved session:
+  export  the room_to_xschem converter writes the cell as .sch; its netlist must equal the
+          editor's netlist right before save (anonymous net names aside)
+  names   ROOM net names group wire endpoints exactly like Xschem's resolved nets
+          (a reader that merges ROOM nets by name sees Xschem's connectivity)
+Cases add their own checks on the decoded objects (room_probe objects) and on refusals.
+Fixtures: fixtures/star.sch (R1's top pin has three wires: to a VDD label, to R3, to R2; R1 and
+R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch, cmos_inv.
+"""
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+from structural import run
+
+SAVE = '''
+xschem netlist $::env(BEFORE)
+xschem save
+if {[info exists ::room_native_error]} { error $::room_native_error }
+if {[xschem get modified]} { error "still modified after save" }
+'''
+WRAPPER = '''if {[catch {
+if {[info exists ::room_native_error]} { error $::room_native_error }
+%s
+} message]} {
+  puts stderr "ERR $message"
+  exit 1
+}
+exit 0
+'''
+# Xschem's resolved net name at both ends of every wire. wire_coord skips index 0, so wire 0
+# is read back from the clipboard file written by copy.
+INSPECT = '''xschem netlist $::env(BEFORE)
+if {[xschem get wires]} {
+  xschem select wire 0
+  xschem copy
+  set f [open $::USER_CONF_DIR/.clipboard.sch]
+  foreach line [split [read $f] \\n] { if {[string match "N *" $line]} { puts "W [lrange $line 1 4] [xschem getprop wire 0 lab]" } }
+  close $f
+}
+for {set i 1} {$i < [xschem get wires]} {incr i} { puts "W [xschem wire_coord $i] [xschem getprop wire $i lab]" }
+'''
+CONCURRENT_A = '''xschem setprop instance R1 value 111
+close [open $::env(WORK)/a-ready w]
+while {![file exists $::env(WORK)/b-saved]} { after 100 }
+if {![catch {xschem save}]} { error "stale save accepted" }
+if {![xschem get modified]} { error "editor lost its edit" }
+puts REFUSED
+'''
+
+
+def require(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def canonical(path):
+    """Device lines sorted by name; anonymous nets renamed by first use."""
+    names, out = {}, []
+    lines = sorted((l for l in Path(path).read_text().splitlines() if l[:1].isalpha()), key=lambda l: l.split()[0])
+    for line in lines:
+        out.append(' '.join(names.setdefault(t, f'ANON{len(names)}') if re.fullmatch(r'net\d+', t) else t
+                            for t in line.split()))
+    return out
+
+
+class Doc:
+    """One .room document edited by successive Xschem processes."""
+
+    def __init__(self, ctx, name, fixture):
+        self.ctx, self.dir = ctx, ctx.work / re.sub(r'\W+', '-', name).strip('-')
+        (self.dir / 'tmp').mkdir(parents=True)
+        self.env = dict(ctx.env, HOME=str(self.dir), TMPDIR=str(self.dir / 'tmp'), WORK=str(self.dir))
+        self.path = self.dir / 'doc.room'
+        ctx.probe('make', ctx.sources[fixture], self.path)
+        self.cell = 'cmos_inv' if fixture == 'cmos' else ctx.sources[fixture].stem
+        self.sessions = 0
+
+    def xschem(self, body, check=True):
+        self.sessions += 1
+        script = self.dir / f's{self.sessions}.tcl'
+        script.write_text(WRAPPER % body)
+        before = self.dir / f's{self.sessions}.spice'
+        status, out = run(self.ctx.xschem + ['--script', script, self.path], dict(self.env, BEFORE=str(before)),
+                          self.dir, check=False)
+        if check:
+            require(status == 0, 'Xschem: ' + ' '.join(l for l in out.splitlines() if 'ERR' in l)[:400])
+        return status, out, before
+
+    def save(self, edit):
+        """Edit, netlist, save in one process, then run the export and names checks."""
+        _, _, before = self.xschem(edit + SAVE)
+        self.consistent(before)
+
+    def objects(self):
+        out = run([self.ctx.probe_bin, 'objects', self.path], self.env, self.dir)
+        return {tuple(l.split()[:2]): l for l in out.splitlines()}
+
+    def nets(self):
+        out = run([self.ctx.probe_bin, 'nets', self.path], self.env, self.dir)
+        return [(l.split()[2], {tuple(map(int, p.split(','))) for p in l.split()[4:]}) for l in out.splitlines()]
+
+    def consistent(self, before):
+        exported = self.dir / f's{self.sessions}-export.sch'
+        run([self.ctx.install / 'room/bin/room_to_xschem', self.path, self.cell, exported], self.env, self.dir)
+        out_dir = self.dir / f's{self.sessions}-export'
+        out_dir.mkdir()
+        run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir, exported], self.env, self.dir, check=False)
+        require(canonical(out_dir / exported.with_suffix('.spice').name) == canonical(before),
+                f'converter export netlist differs from the editor netlist ({out_dir})')
+        _, out, _ = self.xschem(INSPECT)
+        xschem_net = {}
+        for line in out.splitlines():
+            if line.startswith('W '):
+                x1, y1, x2, y2, label = (line.split() + [''])[1:6]
+                for point in ((x1, y1), (x2, y2)):
+                    xschem_net.setdefault(tuple(int(float(v)) for v in point), set()).add(label)
+        room_net = {}
+        for name, points in self.nets():
+            for point in points:
+                room_net.setdefault(point, set()).add(name)
+        pairs = {}
+        for point, labels in xschem_net.items():
+            require(point in room_net, f'wire end {point} of Xschem net {labels} is in no ROOM net')
+            for label in labels:
+                for name in room_net[point]:
+                    pairs.setdefault(('Xschem net', label), set()).add(name)
+                    pairs.setdefault(('ROOM net', name), set()).add(label)
+        split = {k: v for k, v in pairs.items() if len(v) > 1}
+        require(not split, 'ROOM net names do not group wires like Xschem: ' +
+                '; '.join(f'{kind} {name} <-> {sorted(v)}' for (kind, name), v in split.items()))
+
+
+def case_move_stretch(doc):
+    old = doc.objects()
+    doc.save('xschem select instance R1\nxschem move_objects 40 0 stretch')
+    moved = [k for k in old if old[k] != doc.objects().get(k)]
+    require(len(moved) == 5, f'expected R1 and its 4 wires to change, got {moved}')
+
+
+def case_rotate(doc):
+    doc.save('xschem move_instance R2 - - 1 0')
+
+
+def case_copy_group(doc):
+    old = doc.objects()
+    doc.save('xschem select_inside -10 -110 210 110\nxschem copy\nxschem unselect_all\nxschem paste 0 400')
+    added = sorted(re.search(r'\{name=(\w+)\}', l).group(1)[0] for k, l in doc.objects().items() if k not in old and k[0] == 'instance')
+    require(added == ['R', 'R', 'l'], f'expected copies of R1, R2 and the VDD label, got {added}')
+
+
+def case_delete_wired(doc):
+    old = doc.objects()
+    doc.save('xschem select instance R1\nxschem delete')
+    gone = [l for k, l in old.items() if k not in doc.objects()]
+    require(len(gone) == 1 and '{name=R1}' in gone[0], f'expected only R1 removed, got {gone}')
+
+
+def case_tee(doc):
+    doc.save('''xschem wire 100 100 100 200
+xschem instance res.sym 100 230 0 0 {name=R4 value=4k}
+xschem wire 100 260 100 300
+xschem instance lab_pin.sym 100 300 0 0 {name=l5 sig_type=std_logic lab=GND}''')
+
+
+def case_id_reuse(doc):
+    doc.save('xschem instance res.sym 600 -230 1 0 {name=R7 value=1}')
+    r7 = next(k for k, l in doc.objects().items() if '{name=R7}' in l)
+    doc.save('xschem select instance R7\nxschem delete')
+    doc.save('xschem instance capa.sym 700 -230 0 0 {name=C7 value=1p}')
+    require(r7 not in doc.objects(), f'deleted R7 id {r7[1]} now belongs to {doc.objects().get(r7)}')
+
+
+def case_untouched(doc):
+    old = doc.objects()
+    doc.save('xschem setprop instance R1 value 4.7k')
+    changed = [f'{old[k]} -> {doc.objects().get(k)}' for k in old if '{name=R1}' not in old[k] and old[k] != doc.objects().get(k)]
+    require(not changed, 'records nobody edited changed: ' + '; '.join(changed))
+
+
+def case_gnd(doc):
+    doc.save('xschem instance gnd.sym 480 -100 0 0 {name=l10 lab=GND}\nxschem wire 480 -100 480 -150')
+
+
+def case_concurrent(doc):
+    script = doc.dir / 'a.tcl'
+    script.write_text(WRAPPER % CONCURRENT_A)
+    a = subprocess.Popen([str(x) for x in doc.ctx.xschem + ['--script', script, doc.path]], env=doc.env, cwd=doc.dir,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for _ in range(300):
+        if (doc.dir / 'a-ready').exists():
+            break
+        time.sleep(0.1)
+    require((doc.dir / 'a-ready').exists(), 'first editor did not start')
+    doc.save('xschem setprop instance M2 model pfoo')
+    (doc.dir / 'b-saved').write_text('')
+    out, _ = a.communicate(timeout=120)
+    require(a.returncode == 0 and 'REFUSED' in out, 'first editor: ' + out[-300:])
+    objects = '\n'.join(doc.objects().values())
+    require('{model=pfoo}' in objects and '{value=111}' not in objects, 'saved file does not hold exactly the second save')
+
+
+def case_role_conflict(doc):
+    doc.ctx.probe('settype', doc.path, 'VDD', 'power')
+    doc.ctx.probe('settype', doc.path, 'OUT', 'ground')
+    _, out, before = doc.xschem('''xschem wire -200 -100 -200 100
+if {![catch {xschem save} d]} { error "joining power and ground was saved" }
+puts "REFUSED $d"
+xschem undo
+''' + SAVE)
+    require('REFUSED' in out, 'no refusal')
+    doc.consistent(before)
+    types = run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir)
+    require(re.search(r' VDD power ', types) and re.search(r' OUT ground ', types), 'signal types lost after recovery:\n' + types)
+
+
+# name, fixture, (probe edit args), case function
+CASES = [
+    ('move a pin with three wires (stretch)', 'star', case_move_stretch),
+    ('rotate a wired device', 'star', case_rotate),
+    ('copy and paste a wired group', 'star', case_copy_group),
+    ('delete a device that has wires', 'star', case_delete_wired),
+    ('T junction drawn onto an unlabelled wire', 'star', case_tee),
+    ('deleted ids are not given to new objects after reopen', 'cmos', case_id_reuse),
+    ('a parameter edit leaves every other record unchanged', 'cmos', case_untouched),
+    ('placing a ground symbol (gnd.sym) saves', 'cmos', case_gnd),
+    ("a second editor's stale save is refused; the first save stays", 'cmos', case_concurrent),
+    ('power-ground join refused; undo, then the save succeeds', 'two', case_role_conflict),
+]
+
+
+class Context:
+    pass
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--root', type=Path, default=Path('/home/louis/Code/ihp-xschem-proto'))
+    p.add_argument('--variant', default='free', help='uses install/<variant> and build/<variant>')
+    p.add_argument('cases', nargs='*', help='substrings of case names to run (default: all)')
+    args = p.parse_args()
+    ctx = Context()
+    root = args.root.resolve()
+    ctx.install = root / 'install' / args.variant
+    room = ctx.install / 'room'
+    ctx.work = root / 'build' / args.variant / ('freedraw-' + str(time.time_ns()))
+    (ctx.work / 'tmp').mkdir(parents=True)
+    # One private X server for every process: concurrent `xvfb-run -a` calls race for displays.
+    xvfb = subprocess.Popen(['Xvfb', '-displayfd', '1', '-screen', '0', '1280x800x24'], stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, text=True)
+    display = xvfb.stdout.readline().strip()
+    try:
+        ctx.env = dict(os.environ, HOME=str(ctx.work), TMPDIR=str(ctx.work / 'tmp'), DISPLAY=':' + display)
+        ctx.probe_bin = ctx.work / 'room_probe'
+        run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
+             f'-I{room}/include/ROOM/generated', Path(__file__).with_name('room_probe.cpp'), '-o', ctx.probe_bin,
+             room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto'], ctx.env, ctx.work)
+        ctx.probe = lambda *a: run([ctx.probe_bin, *a], ctx.env, ctx.work)
+        fixtures = Path(__file__).with_name('fixtures')
+        ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch',
+                       'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
+        rc = ctx.work / 'xschemrc'
+        rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
+set XSCHEM_TMP_DIR {{{ctx.work}/tmp}}
+set xschem_execute_scripts no
+set autotrim_wires 0
+set keep_symbols 1
+''')
+        ctx.xschem = [ctx.install / 'xschem/bin/xschem', '-r', '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no']
+        selected = [c for c in CASES if not args.cases or any(s in c[0] for s in args.cases)]
+        passed = 0
+        for name, fixture, function in selected:
+            try:
+                function(Doc(ctx, name, fixture))
+                print(f'PASS {name}')
+                passed += 1
+            except RuntimeError as error:
+                print(f'FAIL {name}: {str(error)[:600]}')
+        print(f'{passed}/{len(selected)} PASS; artifacts: {ctx.work}')
+    finally:
+        xvfb.terminate()
+    if passed != len(selected):
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
