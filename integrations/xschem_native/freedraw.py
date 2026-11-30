@@ -12,7 +12,7 @@ Fixtures: fixtures/star.sch (R1's top pin has three wires: to a VDD label, to R3
 R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch,
 fixtures/supplies.sch (vdd.sym and two gnd.sym), fixtures/launcher_tb.sch (launcher.sym),
 fixtures/crossing_pin.sch (R9's pin where two wires cross), fixtures/pin_on_pin.sch (pins and supply
-labels touching without wires), cmos_inv.
+labels touching without wires), cmos_inv. Fixtures are converted with Xschem's library path.
 """
 import argparse
 import os
@@ -429,15 +429,15 @@ def case_labels_short_on_pin(doc):
 
 
 def case_converted_pin_junctions(doc):
-    # The converter has no symbols: it stores no net where pins meet without a wire. The first save
-    # from Xschem adds them; a later save leaves them as they are.
-    require(not room_nets_at(doc, (0, 30)), f'converter now sees pins: {doc.nets()}')
-    doc.save('xschem setprop instance R1 value 2k')
+    # The converter reads the symbols: the converted file already holds the nets where pins meet
+    # without a wire, so a plain save, and then a value edit, change no net.
     require(room_nets_at(doc, (0, -30)) == ['VDD'] and room_nets_at(doc, (0, 90)) == ['GND'] and
-            room_nets_at(doc, (200, 30)) == ['GND'] and len(room_nets_at(doc, (0, 30))) == 1, f'nets: {doc.nets()}')
-    saved = run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir)
+            room_nets_at(doc, (200, 30)) == ['GND'] and len(room_nets_at(doc, (0, 30))) == 1, f'converted nets: {doc.nets()}')
+    converted = run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir)
+    doc.save('')
+    require(run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir) == converted, 'nets changed by a plain save')
     doc.save('xschem setprop instance R2 value 3k')
-    require(run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir) == saved, 'nets changed by a value edit')
+    require(run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir) == converted, 'nets changed by a value edit')
 
 
 def case_label_moved_off_pin(doc):
@@ -494,7 +494,7 @@ CASES = [
     ('a label on a pin that has wires adds no second net', 'supplies', case_label_on_wired_pin),
     ('several pins and a label on one point (no wire) are one ROOM net', 'supplies', case_several_pins),
     ('gnd.sym and vdd.sym on one pin (a short) is refused', 'supplies', case_labels_short_on_pin),
-    ('a converted file gets its pin-to-pin nets on the first save, then keeps them', 'pin_on_pin', case_converted_pin_junctions),
+    ('a converted file holds its pin-to-pin nets; a plain save changes no net', 'pin_on_pin', case_converted_pin_junctions),
     ('a label moved off a pin takes its net away', 'pin_on_pin', case_label_moved_off_pin),
     ('a label renamed on a pin without wire renames its ROOM net', 'supplies', case_label_renamed_on_pin),
     ('a label deleted from touching pins takes its name away', 'supplies', case_label_removed_from_pins),
@@ -522,7 +522,10 @@ def main():
                             stderr=subprocess.DEVNULL, text=True)
     display = xvfb.stdout.readline().strip()
     try:
-        ctx.env = dict(os.environ, HOME=str(ctx.work), TMPDIR=str(ctx.work / 'tmp'), DISPLAY=':' + display)
+        # The converter (room_probe make) reads symbols from Xschem's library path, as Xschem does.
+        library = f'{ctx.install}/xschem/share/xschem/xschem_library/devices'
+        ctx.env = dict(os.environ, HOME=str(ctx.work), TMPDIR=str(ctx.work / 'tmp'), DISPLAY=':' + display,
+                       XSCHEM_LIBRARY_PATH=library)
         ctx.probe_bin = ctx.work / 'room_probe'
         run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
              f'-I{room}/include/ROOM/generated', Path(__file__).with_name('room_probe.cpp'), '-o', ctx.probe_bin,
@@ -535,7 +538,7 @@ def main():
                        'pin_on_pin': fixtures / 'pin_on_pin.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
-        rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
+        rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{ctx.work}/tmp}}
 set xschem_execute_scripts no
 set autotrim_wires 0

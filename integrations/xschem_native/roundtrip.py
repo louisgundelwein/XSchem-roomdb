@@ -55,13 +55,15 @@ def main():
         (HERE / '../../xschem-src/xschem_library/examples').resolve().glob('*.sch'))
     work = root / 'build' / args.variant / ('roundtrip-' + str(time.time_ns()))
     (work / 'tmp').mkdir(parents=True)
-    env = dict(os.environ, HOME=str(work), TMPDIR=str(work / 'tmp'))
+    # The converter reads symbols from Xschem's library path, as Xschem does.
+    library = f'{install}/xschem/share/xschem/xschem_library/devices:{install}/xschem/share/xschem/xschem_library/examples'
+    env = dict(os.environ, HOME=str(work), TMPDIR=str(work / 'tmp'), XSCHEM_LIBRARY_PATH=library)
     probe = work / 'room_probe'
     run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
          f'-I{room}/include/ROOM/generated', HERE / 'room_probe.cpp', '-o', probe,
          room / 'lib/libroom_utils.a', room / 'lib/libroom.a', '-lcapnp', '-lkj', '-lcrypto', '-lz'], env, work)
     rc = work / 'xschemrc'
-    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{install}/xschem/share/xschem/xschem_library/devices:{install}/xschem/share/xschem/xschem_library/examples}}
+    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{work}/tmp}}
 set xschem_execute_scripts no
 ''')

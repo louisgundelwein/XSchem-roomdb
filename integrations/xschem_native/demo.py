@@ -122,10 +122,12 @@ def main():
     for name in ('native', 'room', 'tmp'):
         (work / name).mkdir()
     # No copied schematic is used by either editor invocation.
-    env = dict(os.environ, TMPDIR=str(work / 'tmp'), PROTO_DEMO=str(work))
+    # The converter reads symbols from Xschem's library path, as Xschem does.
+    library = f'{root}/install/{args.variant}/xschem/share/xschem/xschem_library/devices'
+    env = dict(os.environ, TMPDIR=str(work / 'tmp'), PROTO_DEMO=str(work), XSCHEM_LIBRARY_PATH=library)
     env['PROTO_ROOM_FILE'] = str(work / 'cmos_inv.room')
     rc = work / 'prototype.rc'
-    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{root}/install/{args.variant}/xschem/share/xschem/xschem_library/devices}}
+    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{work}/tmp}}
 set xschem_execute_scripts no
 set autotrim_wires 0

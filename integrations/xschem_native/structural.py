@@ -195,7 +195,9 @@ def main():
     source = root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'
     work = root / 'build' / args.variant / ('structural-' + str(time.time_ns()))
     (work / 'tmp').mkdir(parents=True)
-    env = dict(os.environ, HOME=str(work), TMPDIR=str(work / 'tmp'))
+    # The converter reads symbols from Xschem's library path, as Xschem does.
+    library = f'{install}/xschem/share/xschem/xschem_library/devices'
+    env = dict(os.environ, HOME=str(work), TMPDIR=str(work / 'tmp'), XSCHEM_LIBRARY_PATH=library)
     probe = work / 'room_probe'
     run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
          f'-I{room}/include/ROOM/generated', Path(__file__).with_name('room_probe.cpp'), '-o', probe,
@@ -203,7 +205,7 @@ def main():
     fixture = work / 'fixture.room'
     run([probe, 'make', source, fixture], env, work)
     rc = work / 'xschemrc'
-    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{install}/xschem/share/xschem/xschem_library/devices}}
+    rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{work}/tmp}}
 set xschem_execute_scripts no
 set autotrim_wires 0
