@@ -4,13 +4,15 @@
 Every session is a new Xschem process (close and reopen). After each saved session:
   export  the room_to_xschem converter writes the cell as .sch; its netlist must equal the
           editor's netlist right before save (anonymous net names aside)
-  names   ROOM net names group wire endpoints exactly like Xschem's resolved nets
-          (a reader that merges ROOM nets by name sees Xschem's connectivity)
+  names   ROOM net names group wire endpoints and connected pins (pins sharing a point, or on a
+          wire) exactly like Xschem's resolved nets (a reader that merges ROOM nets by name sees
+          Xschem's connectivity)
 Cases add their own checks on the decoded objects (room_probe objects) and on refusals.
 Fixtures: fixtures/star.sch (R1's top pin has three wires: to a VDD label, to R3, to R2; R1 and
 R2 bottoms share an unlabelled net; R3 goes to a GND label), fixtures/two_rails.sch,
 fixtures/supplies.sch (vdd.sym and two gnd.sym), fixtures/launcher_tb.sch (launcher.sym),
-fixtures/crossing_pin.sch (R9's pin where two wires cross), cmos_inv.
+fixtures/crossing_pin.sch (R9's pin where two wires cross), fixtures/pin_on_pin.sch (pins and supply
+labels touching without wires), cmos_inv.
 """
 import argparse
 import os
@@ -49,6 +51,9 @@ if {[xschem get wires]} {
   close $f
 }
 for {set i 1} {$i < [xschem get wires]} {incr i} { puts "W [xschem wire_coord $i] [xschem getprop wire $i lab]" }
+for {set i 0} {$i < [xschem get instances]} {incr i} {
+  foreach {pin net} [lrange [xschem instance_nodemap $i] 1 end] { puts "P [lrange [xschem instance_pin_coord $i name $pin] 1 2] $i $net" }
+}
 '''
 CONCURRENT_A = '''xschem setprop instance R1 value 111
 close [open $::env(WORK)/a-ready w]
@@ -62,6 +67,14 @@ puts REFUSED
 def require(value, message):
     if not value:
         raise RuntimeError(message)
+
+
+def touches(wire, point):
+    """Xschem's touch rule: the point lies on the segment, ends included."""
+    x1, y1, x2, y2 = wire
+    x, y = point
+    return ((x2 - x1) * (y - y1) == (y2 - y1) * (x - x1) and min(x1, x2) <= x <= max(x1, x2)
+            and min(y1, y2) <= y <= max(y1, y2))
 
 
 def canonical(path):
@@ -119,19 +132,37 @@ class Doc:
         require(canonical(out_dir / exported.with_suffix('.spice').name) == canonical(before),
                 f'converter export netlist differs from the editor netlist ({out_dir})')
         _, out, _ = self.xschem(INSPECT)
-        xschem_net = {}
+        xschem_net, wires, pins = {}, [], []
         for line in out.splitlines():
             if line.startswith('W '):
                 x1, y1, x2, y2, label = (line.split() + [''])[1:6]
+                wires.append(tuple(int(float(v)) for v in (x1, y1, x2, y2)))
                 for point in ((x1, y1), (x2, y2)):
                     xschem_net.setdefault(tuple(int(float(v)) for v in point), set()).add(label)
+            elif line.startswith('P '):
+                x, y, instance, node = (line.split() + [''])[1:5]
+                if node not in ('', '{}'):
+                    pins.append(((int(float(x)), int(float(y))), instance, node))
+        room_points = {point for _, points in self.nets() for point in points}
+        # A pin is connected when a pin of another instance shares its point or a wire touches it
+        # (netlist.c). A pin on a wire's middle that a converted file lacks joins on the first save
+        # touching that net.
+        at = {}
+        for point, instance, node in pins:
+            at.setdefault(point, []).append((instance, node))
+        for point, found in at.items():
+            on_wire = any(touches(w, point) for w in wires)
+            on_end = any(point in (w[:2], w[2:]) for w in wires)
+            meeting = len({instance for instance, _ in found}) > 1 and not on_wire
+            if meeting or on_end or (on_wire and point in room_points):
+                xschem_net.setdefault(point, set()).update(node for _, node in found)
         room_net = {}
         for name, points in self.nets():
             for point in points:
                 room_net.setdefault(point, set()).add(name)
         pairs = {}
         for point, labels in xschem_net.items():
-            require(point in room_net, f'wire end {point} of Xschem net {labels} is in no ROOM net')
+            require(point in room_net, f'connected point {point} of Xschem net {labels} is in no ROOM net')
             for label in labels:
                 for name in room_net[point]:
                     pairs.setdefault(('Xschem net', label), set()).add(name)
@@ -359,6 +390,62 @@ def case_review_second_tab(doc):
                        'xschem new_schematic switch .drw')
 
 
+# Pins Xschem connects without a wire (netlist.c: pins on one point share a net; a label names it).
+R9_GND = ('xschem instance res.sym 600 0 0 0 {name=R9 value=9k}\n'
+          'xschem instance gnd.sym 600 30 0 0 {name=l9 lab=GND}\n')
+
+
+def case_label_on_pin(doc):
+    doc.save(R9_GND + 'xschem instance vdd.sym 600 -30 0 0 {name=l8 lab=VDD}')
+    require(room_nets_at(doc, (600, 30)) == ['GND'] and room_nets_at(doc, (600, -30)) == ['VDD'], f'nets: {doc.nets()}')
+
+
+def case_pin_on_pin(doc):
+    doc.save('xschem instance res.sym 600 0 0 0 {name=R9 value=9k}\nxschem instance res.sym 600 60 0 0 {name=R10 value=1k}')
+    require(len(room_nets_at(doc, (600, 30))) == 1, f'R9 and R10 touch at (600, 30): {doc.nets()}')
+    require(not room_nets_at(doc, (600, -30)) and not room_nets_at(doc, (600, 90)), f'open pins got nets: {doc.nets()}')
+
+
+def case_label_on_wired_pin(doc):
+    # R1's top pin already has VDD wires: a VDD label there adds no second net.
+    doc.save('xschem instance lab_pin.sym 0 -30 0 0 {name=l9 sig_type=std_logic lab=VDD}')
+    require(room_nets_at(doc, (0, -30)) == ['VDD'] and [n for n, _ in doc.nets()].count('VDD') == 1, f'nets: {doc.nets()}')
+
+
+def case_several_pins(doc):
+    doc.save(R9_GND + 'xschem instance res.sym 600 60 0 0 {name=R10 value=1k}')
+    gnd = [points for name, points in doc.nets() if (600, 30) in points]
+    require(len(gnd) == 1 and doc.nets().count(('GND', {(600, 30)})) == 1, f'nets: {doc.nets()}')
+
+
+def case_labels_short_on_pin(doc):
+    before = doc.path.read_bytes()
+    _, out, _ = doc.xschem(R9_GND + 'xschem instance vdd.sym 600 30 0 0 {name=l8 lab=VDD}\nxschem netlist $::env(BEFORE)\n'
+                           'if {![catch {xschem save} d]} { error "short saved" }\n'
+                           'if {![xschem get modified]} { error "editor lost its edit" }\nputs "REFUSED $d"')
+    refusal = next((l for l in out.splitlines() if l.startswith('REFUSED ')), '')
+    require(all(s in refusal for s in ('(600, 30)', 'GND', 'VDD', 'short Xschem also reports')), f'refusal: {out[-400:]}')
+    require(doc.path.read_bytes() == before, 'file changed by a refused save')
+
+
+def case_converted_pin_junctions(doc):
+    # The converter has no symbols: it stores no net where pins meet without a wire. The first save
+    # from Xschem adds them; a later save leaves them as they are.
+    require(not room_nets_at(doc, (0, 30)), f'converter now sees pins: {doc.nets()}')
+    doc.save('xschem setprop instance R1 value 2k')
+    require(room_nets_at(doc, (0, -30)) == ['VDD'] and room_nets_at(doc, (0, 90)) == ['GND'] and
+            room_nets_at(doc, (200, 30)) == ['GND'] and len(room_nets_at(doc, (0, 30))) == 1, f'nets: {doc.nets()}')
+    saved = run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir)
+    doc.save('xschem setprop instance R2 value 3k')
+    require(run([doc.ctx.probe_bin, 'nets', doc.path], doc.env, doc.dir) == saved, 'nets changed by a value edit')
+
+
+def case_label_moved_off_pin(doc):
+    doc.save('xschem setprop instance R1 value 2k')
+    doc.save('xschem move_instance l2 300 200 - -')
+    require(not room_nets_at(doc, (0, 90)) and not room_nets_at(doc, (300, 200)), f'nets: {doc.nets()}')
+
+
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
@@ -386,6 +473,13 @@ CASES = [
     ('review: reload keeps loaded pins in sync', 'supplies', case_review_reload),
     ('review: edit symbol and return keeps loaded pins in sync', 'supplies', case_review_descend_symbol),
     ('review: a second tab keeps loaded pins in sync', 'supplies', case_review_second_tab),
+    ('gnd.sym and vdd.sym directly on a device pin (no wire) are ROOM nets', 'supplies', case_label_on_pin),
+    ('two device pins touching (no wire) are one ROOM net', 'supplies', case_pin_on_pin),
+    ('a label on a pin that has wires adds no second net', 'supplies', case_label_on_wired_pin),
+    ('several pins and a label on one point (no wire) are one ROOM net', 'supplies', case_several_pins),
+    ('gnd.sym and vdd.sym on one pin (a short) is refused', 'supplies', case_labels_short_on_pin),
+    ('a converted file gets its pin-to-pin nets on the first save, then keeps them', 'pin_on_pin', case_converted_pin_junctions),
+    ('a label moved off a pin takes its net away', 'pin_on_pin', case_label_moved_off_pin),
 ]
 
 
@@ -420,6 +514,7 @@ def main():
         ctx.sources = {'star': fixtures / 'star.sch', 'two': fixtures / 'two_rails.sch', 'supplies': fixtures / 'supplies.sch',
                        'launcher': fixtures / 'launcher_tb.sch', 'crossing': fixtures / 'crossing_pin.sch',
                        'crossing_labels': fixtures / 'crossing_labels.sch', 'crossing_label_on': fixtures / 'crossing_label_on.sch',
+                       'pin_on_pin': fixtures / 'pin_on_pin.sch',
                        'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{ctx.install}/xschem/share/xschem/xschem_library/devices}}
