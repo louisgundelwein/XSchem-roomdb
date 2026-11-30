@@ -446,6 +446,22 @@ def case_label_moved_off_pin(doc):
     require(not room_nets_at(doc, (0, 90)) and not room_nets_at(doc, (300, 200)), f'nets: {doc.nets()}')
 
 
+def case_label_renamed_on_pin(doc):
+    # The label's net name changes while no wire or pin moves: ROOM must follow Xschem's name.
+    doc.save('xschem instance res.sym 600 0 0 0 {name=R9 value=9k}\n'
+             'xschem instance lab_pin.sym 600 30 0 0 {name=l9 sig_type=std_logic lab=AAA}')
+    doc.save('xschem setprop instance l9 lab BBB')
+    require(room_nets_at(doc, (600, 30)) == ['BBB'], f'label renamed on a pin without wire: {doc.nets()}')
+
+
+def case_label_removed_from_pins(doc):
+    # gnd.sym leaves a point where two device pins still touch: the net there is no longer GND.
+    doc.save('xschem instance res.sym 600 0 0 0 {name=R9 value=9k}\nxschem instance res.sym 600 60 0 0 {name=R10 value=1k}\n'
+             'xschem instance gnd.sym 600 30 0 0 {name=l9 lab=GND}')
+    doc.save('xschem select instance l9\nxschem delete')
+    require(room_nets_at(doc, (600, 30)) not in ([], ['GND']), f'pins kept GND after its label was deleted: {doc.nets()}')
+
+
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
@@ -480,6 +496,8 @@ CASES = [
     ('gnd.sym and vdd.sym on one pin (a short) is refused', 'supplies', case_labels_short_on_pin),
     ('a converted file gets its pin-to-pin nets on the first save, then keeps them', 'pin_on_pin', case_converted_pin_junctions),
     ('a label moved off a pin takes its net away', 'pin_on_pin', case_label_moved_off_pin),
+    ('a label renamed on a pin without wire renames its ROOM net', 'supplies', case_label_renamed_on_pin),
+    ('a label deleted from touching pins takes its name away', 'supplies', case_label_removed_from_pins),
 ]
 
 
