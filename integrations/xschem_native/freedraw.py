@@ -462,6 +462,26 @@ def case_label_removed_from_pins(doc):
     require(room_nets_at(doc, (600, 30)) not in ([], ['GND']), f'pins kept GND after its label was deleted: {doc.nets()}')
 
 
+def case_other_tool_name_made_up(doc):
+    # Another tool names the net where R1 and C1 touch without a wire (Xschem: a made-up name).
+    # The first save stores pin nets on builds whose converter does not read symbols.
+    doc.save('')
+    doc.ctx.probe('renamenet', doc.path, '0,30', 'MID')
+    doc.save('')
+    require(room_nets_at(doc, (0, 30)) == ['MID'], f'plain save: {doc.nets()}')
+    doc.save('xschem setprop instance R2 value 3k')
+    require(room_nets_at(doc, (0, 30)) == ['MID'], f'value edit: {doc.nets()}')
+    doc.save('xschem move_instance l2 300 200 - -')
+    require(room_nets_at(doc, (0, 30)) == ['MID'], f'nets rebuilt elsewhere: {doc.nets()}')
+
+
+def case_other_tool_name_on_wire(doc):
+    # Another tool names the unlabelled wire net of R1 and R2's bottoms: kept like any wire net.
+    doc.ctx.probe('renamenet', doc.path, '0,30', 'MID')
+    doc.save('')
+    require(room_nets_at(doc, (0, 30)) == ['MID'], f'plain save: {doc.nets()}')
+
+
 # name, fixture, (probe edit args), case function
 CASES = [
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
@@ -498,6 +518,8 @@ CASES = [
     ('a label moved off a pin takes its net away', 'pin_on_pin', case_label_moved_off_pin),
     ('a label renamed on a pin without wire renames its ROOM net', 'supplies', case_label_renamed_on_pin),
     ('a label deleted from touching pins takes its name away', 'supplies', case_label_removed_from_pins),
+    ("review G1: another tool's name on pins touching without a wire survives saves", 'pin_on_pin', case_other_tool_name_made_up),
+    ("review G1: another tool's name on an unlabelled wire net survives a plain save", 'star', case_other_tool_name_on_wire),
 ]
 
 

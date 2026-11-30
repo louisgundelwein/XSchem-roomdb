@@ -176,6 +176,19 @@ int main(int argc, char **argv)
             }
             throw std::runtime_error(std::string("No net ") + argv[3]);
         });
+        if (mode == "renamenet" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
+            const std::string point = argv[3];
+            const auto comma = point.find(',');
+            const room::Point at{std::stoll(point.substr(0, comma)) * 1000, std::stoll(point.substr(comma + 1)) * 1000};
+            for (auto &n : block.nets()) for (auto &t : n.terms()) if (t.position().x == at.x && t.position().y == at.y) {
+                n.setName(argv[4]);
+                std::vector<room::Term> terms;
+                for (const auto &u : n.terms()) terms.emplace_back(argv[4], 0, u.position());
+                n.terms() = terms;
+                return;
+            }
+            throw std::runtime_error(std::string("No net at ") + argv[3]);
+        });
         if (mode == "setshape" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
             int set = 0;
             for (auto &shape : block.shapes())
@@ -183,7 +196,7 @@ int main(int argc, char **argv)
             if (!set) throw std::runtime_error(std::string("No shape has ") + argv[3]);
         });
         std::cerr << "usage: room_probe make <in.sch> <out.room> | regions|nets|objects <file.room> | settype <file.room> <net> <type>"
-                     " | addnet <file.room> <name> <type> <x,y>... | addterm <file.room> <net> <x,y> | setshape <file.room> <property> <value>\n";
+                     " | renamenet <file.room> <x,y> <name> | addnet <file.room> <name> <type> <x,y>... | addterm <file.room> <net> <x,y> | setshape <file.room> <property> <value>\n";
     } catch (const std::exception &e) { std::cerr << e.what() << '\n'; }
     return 2;
 }
