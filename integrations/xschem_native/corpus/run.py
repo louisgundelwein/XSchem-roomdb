@@ -65,6 +65,11 @@ def main():
             return [r.get('result_evidence') for r in report.get('contexts', [report])]
         if evidence(a) != evidence(b):
             failures.append(f'Candidate/upstream netlist or terminal mismatch: {identity}')
+    # Actual ROOM persistence, using the same exact eligible identities as the reviewer harness.
+    candidate_results = next((output / 'xschem').glob('*/results.json'))
+    statuses.append(subprocess.run([sys.executable, '-I', '-S', str(HERE / 'room_save.py'),
+                     '--build', str(build), '--sources', str(args.sources.resolve()),
+                     '--results', str(candidate_results), '--output', str(output / 'room-save')]).returncode)
     (output / 'comparison.json').write_text(json.dumps(dict(exit_codes=statuses, failures=failures), indent=2) + '\n')
     for failure in failures:
         print(failure, file=sys.stderr)

@@ -59,3 +59,47 @@ runs use exactly the same suite and additionally run the public corpus. Existing
 remain separate. Never treat green packaging jobs as a replacement for these regression jobs.
 
 Implementation has not executed these tests. Independent validation is required before release.
+
+## Failure audit and ROOM persistence
+
+The independent 2026-11-30 report found a shared `recent_files` race in both binaries. Build
+scripts now compile `~/.xschem`, so each case's private HOME isolates both C clipboard paths
+and Tcl configuration. A runtime guard refuses old builds with absolute shared configuration.
+The `diff_amp.sym` pre_osdi directive uses `$USER_CONF_DIR/xschem_library/diff_amp.osdi`.
+Both variants now expand it under their own case HOME; the existing case-directory fingerprint
+normalization gives equivalent paths. No additional netlist content is normalized.
+
+Lifecycle connectivity merges same-name net records but rejects duplicate points within a record
+(the C++ probe) and across same-name records. Wire undo ignores only the exact redundant pair
+`xschem.native.attributes=lab=<same label>` and `xschem.native.layer=0` on a two-point labelled
+wire. Geometry, ids, labels, other properties and connectivity still compare exactly.
+
+Export logs are retained and every error and exit code is checked. Two intentional fixtures
+expect exit 10 with exact errors: the crossing reports `#net2 - #net1` shorted, and the foreign
+terminal under a wire middle reports undriven `#net2`. The crossing also checks its exact open-net
+warning. The exporter's inserted `lab=#net1` causes this ERC discrepancy in upstream and candidate;
+this is a product limitation, not a demonstrated device-netlist or pin-connectivity change.
+The latter fixture still runs its later pin refusal after the export check.
+
+Nightly/manual corpus execution now also runs `corpus/room_save.py`, adapted from the existing
+412-save reviewer harness. It imports every one of the exact 805 eligible identities, measures
+ROOM nets, opens and saves the .room in a real editor, then reopens and saves it in a second
+process. Net names, types and the terminal multiset must match before save, after save and after
+reopen. Probe errors, timeouts and crashes fail. This does not claim arbitrary edit coverage.
+
+`corpus/room-save-expected.json` freezes that reviewer's individual outcomes: 412 saves, 44
+converter refusals and 349 editor refusals, with source report SHA256. It does not regenerate the
+native-copy baseline. Every identity must execute and match its status and diagnostic, including
+the offending instance, missing symbol or graph geometry. Only the lookup-path suffix, ROOM
+filename and graph plotting contents are excluded from refusal comparison; complete raw output
+is retained. Missing identities and unexpected successes fail just as unexpected failures do.
+These refusals document unsupported product features, not successful ROOM persistence.
+
+The original 1,015 native-copy identities remain checked upstream and candidate. All 7 mismatch
+cases per binary in the independent report lacked netlist diffs; the report identifies corrupted
+recent-file diagnostics, including context runs. No mismatch allowlist was added. The only explicit
+native-copy exception remains the previously documented RON)tem input. Separate verification must
+confirm isolation removes every unmatched outcome; implementation alone is not evidence of green.
+
+Nightly/manual steps can run after an editor failure if the build succeeded, retaining both kinds
+of evidence. Pull requests still run only the 39 editor cases and ROOM CTest.

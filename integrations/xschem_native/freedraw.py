@@ -98,6 +98,8 @@ class Doc:
         ctx.probe('make', ctx.sources[fixture], self.path)
         self.cell = 'cmos_inv' if fixture == 'cmos' else ctx.sources[fixture].stem
         self.sessions = 0
+        self.export_diagnostics = []
+        self.export_warnings = None
 
     def xschem(self, body, check=True):
         self.sessions += 1
@@ -132,7 +134,16 @@ class Doc:
         run([self.ctx.room / 'bin/room_to_xschem', self.path, self.cell, exported], self.env, self.dir)
         out_dir = self.dir / f's{self.sessions}-export'
         out_dir.mkdir()
-        run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir, exported], self.env, self.dir)
+        status, output = run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir, exported],
+                             self.env, self.dir, check=False)
+        (out_dir / 'native.log').write_text(output)
+        diagnostics = [line for line in output.splitlines() if line.startswith('Error:')]
+        require(status == (10 if self.export_diagnostics else 0)
+                and diagnostics == self.export_diagnostics,
+                f'Unexpected export exit/diagnostics: {status}, {diagnostics}')
+        if self.export_warnings is not None:
+            warnings = [line for line in output.splitlines() if line.startswith('Warning:')]
+            require(warnings == self.export_warnings, f'Unexpected export warnings: {warnings}')
         require(canonical(out_dir / exported.with_suffix('.spice').name) == canonical(before),
                 f'converter export netlist differs from the editor netlist ({out_dir})')
         _, out, _ = self.xschem(INSPECT)
@@ -212,11 +223,28 @@ def exact_supplies(doc):
     expected = {'VDD': {(0, -100), (0, -30), (200, -30)},
                 'GND': {(0, 30), (0, 100), (200, 30), (200, 100)}}
     nets = doc.nets()
-    require(len(nets) == 2 and dict(nets) == expected, f'Exact terminal connectivity: {nets}')
+    combined = {}
+    for name, points in nets:
+        existing = combined.setdefault(name, set())
+        require(not existing.intersection(points), f'Duplicate terminal across {name} records: {nets}')
+        existing.update(points)
+    require(combined == expected, f'Exact terminal connectivity: {nets}')
     objects = list(doc.objects().values())
     require(len([l for l in objects if l.startswith('instance ')]) == 5, f'Unexpected instances: {objects}')
     require(sum('{name=R1}' in l and '{value=4.7k}' in l for l in objects) == 1,
             'ROOM did not store exactly one R1 with the edited value')
+
+
+def semantic_objects(objects):
+    """Ignore only redundant wire provenance added when Xschem reconstructs undo."""
+    result = {}
+    for key, line in objects.items():
+        wire = re.fullmatch(r'(shape \d+ -?\d+,-?\d+ -?\d+,-?\d+ \{lab=([^{}]*)\})'
+                            r' \{xschem.native.attributes=lab=\2\} \{xschem.native.layer=0\}', line)
+        if wire:
+            line = wire.group(1)
+        result[key] = line
+    return result
 
 
 def case_lifecycle(doc):
@@ -234,7 +262,7 @@ def case_lifecycle(doc):
         doc.save('xschem setprop instance R1 value 4.7k')
         baseline = doc.objects()
         doc.save(edit + '\nxschem delete' + SAVE + 'xschem undo\n')
-        require(doc.objects() == baseline, 'Undo across save changed ids, values or left residue')
+        require(semantic_objects(doc.objects()) == semantic_objects(baseline), 'Undo across save changed ids, values or left residue')
         exact_supplies(doc)
 
 
@@ -407,6 +435,8 @@ def case_pin_on_wire(doc):
 
 
 def case_pin_on_crossing(doc):
+    doc.export_diagnostics = ['Error: net to named instance pin shorted: #net2 - #net1']
+    doc.export_warnings = ['Warning: open net: #net2']
     # R9's top pin lies where two wires cross. Xschem gives the pin one wire's net and keeps the other
     # wire (to RB) apart; ROOM must not join them. consistent() compares ROOM nets with Xschem's names.
     doc.save('xschem setprop instance RA value 3k')
@@ -456,6 +486,7 @@ def case_review_foreign_under_wire_end(doc):
 
 
 def case_review_foreign_under_wire_middle(doc):
+    doc.export_diagnostics = ['Error: undriven node: #net2']
     # Same, but the new wire passes through (0,-60): saved; the term stays with VDD's successor only.
     # A later Xschem pin at that point is refused (point in two nets), not stored twice.
     doc.ctx.probe('addterm', doc.path, 'VDD', '0,-60')
@@ -680,7 +711,7 @@ def main():
                        'pin_on_pin': fixtures / 'pin_on_pin.sch',
                        'cmos': Path(__file__).resolve().parents[2] / 'xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
-        rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{library}}}
+        rc.write_text('if {$USER_CONF_DIR ne [file join $env(HOME) .xschem]} {error "Nonisolated USER_CONF_DIR"}\n' + f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{ctx.work}/tmp}}
 set xschem_execute_scripts no
 set autotrim_wires 0

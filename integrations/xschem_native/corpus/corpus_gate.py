@@ -44,7 +44,7 @@ STATUSES = EXCLUDED | PASSING | KNOWN_FAILURES | {HARNESS_ERROR}
 
 # Native messages that make a netlist incomplete as a reference.
 NATIVE_FAILURE_MARKERS = ["Symbol not found", "Error:", "SKIP RECORD", "SKIPPING |", "not found",
-                          "invalid command name", "couldn't execute", "Unsupported generator", "Empty generated"]
+                          "Nonisolated USER_CONF_DIR", "invalid command name", "couldn't execute", "Unsupported generator", "Empty generated"]
 
 
 class PrerequisiteError(Exception):
@@ -163,7 +163,8 @@ def native(tools: Tools, source: Path, output: Path, tag: str, paths: list[Path]
         "if {[catch {uplevel #0 $text} err]} {puts \"ROOM_PROJECT_RC_ERROR=[string map {\\n { }} $err]\"}\n")
     rc = output / f"{tag}.xschemrc"
     rc.write_text(
-        "source [file join $XSCHEM_SHAREDIR xschemrc]\nset XSCHEM_LIBRARY_PATH {}\n" + load_project
+        'if {$USER_CONF_DIR ne [file join $env(HOME) .xschem]} {error "Nonisolated USER_CONF_DIR: $USER_CONF_DIR"}\n'
+        + "source [file join $XSCHEM_SHAREDIR xschemrc]\nset XSCHEM_LIBRARY_PATH {}\n" + load_project
         + ("set XSCHEM_LIBRARY_PATH {" if context else "append XSCHEM_LIBRARY_PATH {:")
         + ":".join(str(p) for p in paths) + "}\n"
         + f"set PDK_ROOT {{{tools.sources / 'PDK'}}}\nset PDK ihp-sg13g2\nset local_netlist_dir 0\n"

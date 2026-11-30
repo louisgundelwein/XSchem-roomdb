@@ -13,7 +13,7 @@ cmake --build "$work/room-build" -j"${JOBS:-2}"
 cmake --install "$work/room-build"
 cp -a "$xschem/xschem-src" "$work/xschem-src"
 (cd "$work/xschem-src"
- ./configure --prefix="$work/install/xschem" --user-conf-dir="$work/user-conf"
+ ./configure --prefix="$work/install/xschem" --user-conf-dir='~/.xschem'
  make -j"${JOBS:-2}" ROOM_PREFIX="$work/install/room"
  make install ROOM_PREFIX="$work/install/room")
 printf 'ROOM %s\nXschem %s\n' "$(git -C "$room" rev-parse HEAD)" "$(git -C "$xschem" rev-parse HEAD)" > "$work/commits.txt"
