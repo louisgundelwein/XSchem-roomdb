@@ -1,0 +1,71 @@
+name: ROOM editor regression
+
+on:
+  pull_request:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      pre_release:
+        description: 'Run full public corpus before release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          path: XSchem-roomdb
+          fetch-depth: 0
+      - name: Checkout immutable counterpart
+        uses: actions/checkout@v4
+        with:
+          repository: IHP-GmbH/Room
+          ref: bd0b17d37d3a790368e58b9f225d912e61e5ed7b
+          path: Room
+          fetch-depth: 0
+      - name: Install shared suite dependencies
+        run: bash XSchem-roomdb/integrations/xschem_native/install-ci-deps.sh
+      - name: Build candidate pair
+        id: build
+        run: |
+          bash XSchem-roomdb/integrations/xschem_native/build-regression.sh \
+            "$GITHUB_WORKSPACE/Room" "$GITHUB_WORKSPACE/XSchem-roomdb" "$GITHUB_WORKSPACE/regression"
+      - name: Real editor lifecycle and connectivity
+        run: bash XSchem-roomdb/integrations/xschem_native/run-regression.sh "$GITHUB_WORKSPACE/regression"
+      - name: ROOM tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ctest --test-dir regression/room-build --output-on-failure
+      - name: Enable corpus sandbox namespaces on disposable CI runner
+        if: ${{ github.event_name == 'schedule' || inputs.pre_release == true }}
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build immutable upstream without ROOM
+        if: ${{ github.event_name == 'schedule' || inputs.pre_release == true }}
+        run: |
+          bash XSchem-roomdb/integrations/xschem_native/build-corpus-reference.sh \
+            "$GITHUB_WORKSPACE/XSchem-roomdb" "$GITHUB_WORKSPACE/regression"
+      - name: Full pinned public corpus (nightly and pre-release)
+        if: ${{ github.event_name == 'schedule' || inputs.pre_release == true }}
+        run: |
+          /usr/bin/python3 -I -S XSchem-roomdb/integrations/xschem_native/corpus/run.py \
+            --room-src "$GITHUB_WORKSPACE/Room" --xschem-src "$GITHUB_WORKSPACE/XSchem-roomdb" \
+            --build "$GITHUB_WORKSPACE/regression" --sources "$GITHUB_WORKSPACE/public-sources"
+      - name: Retain failures, logs and exact commit ids
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-editor-regression
+          path: |
+            regression/commits.txt
+            regression/editor-results
+            regression/room-build/Testing
+            regression/corpus-results
+          if-no-files-found: error
+          retention-days: 14
