@@ -377,17 +377,18 @@ static int room_emit(char kind, int layer, int rotation, int flip, const double 
 }
 
 /* Instance pins let ROOM keep a net's id and type through the pins it connects and store pins that
- * touch without a wire as Xschem connects them. Sent once after loading (no net names), so ROOM
+ * touch without a wire as Xschem connects them. Sent once after loading with net names, so ROOM
  * compares Xschem's pins with Xschem's on save, and when staging with the net the netlister gave
  * each pin (room_resolve_net_names ran prepare_netlist_structs). */
 static int room_send_pins(int staged)
 {
   rx_error *error = NULL; rx_pin *pins = NULL; size_t n = 0; int i, j, ok;
+  if(!staged) prepare_netlist_structs(0);
   for(i = 0; i < xctx->instances; ++i) if(xctx->inst[i].ptr >= 0) {
     int rects = xctx->sym[xctx->inst[i].ptr].rects[PINLAYER];
     if(rects) my_realloc(_ALLOC_ID_, &pins, (n + rects) * sizeof(rx_pin));
     for(j = 0; j < rects; ++j, ++n) {
-      const char *node = staged && xctx->inst[i].node ? xctx->inst[i].node[j] : NULL;
+      const char *node = xctx->inst[i].node ? xctx->inst[i].node[j] : NULL;
       get_inst_pin_coord(i, j, &pins[n].x, &pins[n].y);
       pins[n].instance = (size_t)i;
       pins[n].net = room_string(node);
