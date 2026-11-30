@@ -2,7 +2,9 @@
 
 Build Xschem with `make ROOM_PREFIX=<installed ROOM prefix>` to open and edit flat
 ROOM schematics directly. Ordinary builds do not use ROOM. The counterpart must
-include the native adapter; its immutable revision is pinned in the CI workflow.
+include the native adapter. Cross-repository editor tests run in the private
+ROOM repository against immutable ROOM and public Xschem revisions. Public
+Xschem CI verifies ordinary-build isolation and Linux bundles.
 
 Instances, wires, labels and graphics retain object identities through editing,
 copy, cut, paste, undo and save. A failed save reports an error, keeps the file

@@ -1,59 +1,34 @@
-name: ROOM editor regression
+name: Native editor isolation
 
 on:
   pull_request:
-  schedule:
-    - cron: '23 2 * * *'
   workflow_dispatch:
-    inputs:
-      pre_release:
-        description: 'Run full public corpus before release'
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
 jobs:
-  editor:
+  isolation:
+    name: Ordinary build isolation
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 15
     steps:
-      - name: Checkout candidate
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          path: XSchem-roomdb
           fetch-depth: 0
-      - name: Checkout immutable counterpart
-        uses: actions/checkout@v4
-        with:
-          repository: louisgundelwein/ihp-ams-eda
-          ref: ac4cdae3894fc5ee2fcc205d60d058ec80b61b9b
-          path: Room
-          fetch-depth: 0
-      - name: Install shared suite dependencies
-        run: bash XSchem-roomdb/integrations/xschem_native/install-ci-deps.sh
-      - name: Build candidate pair
-        id: build
+      - name: Install build dependencies
+        run: bash scripts/ci-ubuntu24-deps.sh
+      - name: Check regression script syntax
         run: |
-          bash XSchem-roomdb/integrations/xschem_native/build-regression.sh \
-            "$GITHUB_WORKSPACE/Room" "$GITHUB_WORKSPACE/XSchem-roomdb" "$GITHUB_WORKSPACE/regression"
-      - name: Real editor lifecycle and connectivity
-        run: bash XSchem-roomdb/integrations/xschem_native/run-regression.sh "$GITHUB_WORKSPACE/regression"
-      - name: ROOM tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: ctest --test-dir regression/room-build --output-on-failure
-      - name: Ordinary build isolation
-        run: bash XSchem-roomdb/integrations/xschem_native/isolation-check.sh "$GITHUB_WORKSPACE/isolation"
-      - name: Retain failures, logs and exact commit ids
+          python3 -m compileall -q integrations/xschem_native
+          for script in integrations/xschem_native/*.sh; do bash -n "$script"; done
+      - name: Compare ordinary build sources and flags
+        run: bash integrations/xschem_native/isolation-check.sh "$RUNNER_TEMP/isolation"
+      - name: Retain isolation logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: room-editor-regression
-          path: |
-            regression/commits.txt
-            regression/editor-results
-            regression/room-build/Testing
-            isolation/*.log
+          name: ordinary-build-isolation
+          path: ${{ runner.temp }}/isolation/*.log
           if-no-files-found: error
           retention-days: 14
