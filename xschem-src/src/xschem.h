@@ -63,6 +63,9 @@
 #include <string.h>
 #include <ctype.h>
 #include <limits.h> /* PATH_MAX */
+#ifdef XSCHEM_HAS_ROOM
+#include <stdint.h>
+#endif
 
 #ifndef PATH_MAX
 #define PATH_MAX 4096
@@ -474,6 +477,9 @@ typedef struct
   char *prop_ptr;
   double bus; /*  20171201 cache here wire "bus" property, to avoid too many get_tok_value() calls */
   int flags; /* stores the *_ignore flags, see xInstance */
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xWire;
 
 typedef struct
@@ -486,6 +492,9 @@ typedef struct
   char *prop_ptr;
   short dash;
   double bus;
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xLine;
 
 #if HAS_CAIRO==1
@@ -520,6 +529,9 @@ typedef struct
    * bit10: image embedding (png)
    */
   unsigned short flags;
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xRect;
 
 typedef struct
@@ -535,6 +547,9 @@ typedef struct
   short fill;
   short dash;
   double bus;
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xPoly;
 
 typedef struct
@@ -549,6 +564,9 @@ typedef struct
   short fill;
   short dash;
   double bus;
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xArc;
 
 typedef struct
@@ -572,6 +590,9 @@ typedef struct
               * bit 3 : HIDE_TEXT
               * bit 4 : TEXT_FLOATER */
 
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xText;
 
 typedef struct
@@ -653,6 +674,9 @@ typedef struct
   char **node;
   char *lab;      /*  lab attribute if any (pin/label) */
   char *instname; /*  20150409 instance name (example: I23)  */
+#ifdef XSCHEM_HAS_ROOM
+  uint64_t room_id; /* ROOM object id; editor-local ids for objects created in this session */
+#endif
 } xInstance;
 
 typedef struct
@@ -958,6 +982,12 @@ typedef struct {
   int maxw;
   int maxi;
   int maxs;
+#ifdef XSCHEM_HAS_ROOM
+  struct rx_document *room_document;
+  char *room_path;
+  int room_ids_lost; /* object ids could not be kept (disk undo or clipboard ids); saving is refused */
+  unsigned long room_session; /* distinguishes document sessions for clipboard ids */
+#endif
   char *schprop;
   char *schtedaxprop;
   char *schvhdlprop;
@@ -1946,3 +1976,12 @@ extern void create_ps(char** psfile, int what, int fullzoom, int eps);
 extern void MyXCopyArea(Display* display, Drawable src, Drawable dest, GC gc, int src_x, int src_y, unsigned int width, unsigned int height, int dest_x, int dest_y);
 extern int win_regexec(const char *options, const char *pattern, const char *name);
 #endif /*CADGLOBALS */
+
+#ifdef XSCHEM_HAS_ROOM
+extern int is_room_document(const char *name);
+extern uint64_t room_new_id(void);
+extern int room_save_current(int fast);
+extern void room_begin_paste(void);
+extern uint64_t room_pasted_id(void);
+extern void room_end_paste(void);
+#endif
