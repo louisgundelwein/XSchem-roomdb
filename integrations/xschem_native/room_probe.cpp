@@ -108,7 +108,10 @@ int nets(const std::string &path)
     for (const auto &cell : db.lib().cells()) if (const auto *view = cell.findContent(room::ViewType::Schematic))
         for (const auto &n : view->block().nets()) {
             std::set<std::pair<int64_t, int64_t>> points;
-            for (const auto &t : n.terms()) points.insert({t.position().x / 1000, t.position().y / 1000});
+            for (const auto &t : n.terms()) {
+                if (!points.insert({t.position().x / 1000, t.position().y / 1000}).second)
+                    throw std::runtime_error("Duplicate ROOM terminal point in net " + n.name());
+            }
             std::cout << "net " << n.id() << " " << n.name() << " " << room::sigTypeToString(n.sigType());
             for (const auto &[x, y] : points) std::cout << " " << x << "," << y;
             std::cout << '\n';

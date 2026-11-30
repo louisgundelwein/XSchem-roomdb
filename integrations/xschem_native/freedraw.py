@@ -106,6 +106,7 @@ class Doc:
         before = self.dir / f's{self.sessions}.spice'
         status, out = run(self.ctx.xschem + ['--script', script, self.path], dict(self.env, BEFORE=str(before)),
                           self.dir, check=False)
+        (self.dir / f's{self.sessions}.log').write_text(out)
         if check:
             require(status == 0, 'Xschem: ' + ' '.join(l for l in out.splitlines() if 'ERR' in l)[:400])
         return status, out, before
@@ -117,7 +118,10 @@ class Doc:
 
     def objects(self):
         out = run([self.ctx.probe_bin, 'objects', self.path], self.env, self.dir)
-        return {tuple(l.split()[:2]): l for l in out.splitlines()}
+        lines = out.splitlines()
+        objects = {tuple(l.split()[:2]): l for l in lines}
+        require(len(objects) == len(lines), 'Duplicate ROOM object ids')
+        return objects
 
     def nets(self):
         out = run([self.ctx.probe_bin, 'nets', self.path], self.env, self.dir)
@@ -125,10 +129,10 @@ class Doc:
 
     def consistent(self, before):
         exported = self.dir / f's{self.sessions}-export.sch'
-        run([self.ctx.install / 'room/bin/room_to_xschem', self.path, self.cell, exported], self.env, self.dir)
+        run([self.ctx.room / 'bin/room_to_xschem', self.path, self.cell, exported], self.env, self.dir)
         out_dir = self.dir / f's{self.sessions}-export'
         out_dir.mkdir()
-        run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir, exported], self.env, self.dir, check=False)
+        run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir, exported], self.env, self.dir)
         require(canonical(out_dir / exported.with_suffix('.spice').name) == canonical(before),
                 f'converter export netlist differs from the editor netlist ({out_dir})')
         _, out, _ = self.xschem(INSPECT)
@@ -170,6 +174,111 @@ class Doc:
         split = {k: v for k, v in pairs.items() if len(v) > 1}
         require(not split, 'ROOM net names do not group wires like Xschem: ' +
                 '; '.join(f'{kind} {name} <-> {sorted(v)}' for (kind, name), v in split.items()))
+
+
+def case_create(doc):
+    """Use the public Save As menu action; only the filename dialog is automated."""
+    created = doc.dir / 'created.schematic.room'
+    doc.env.update(CREATED=str(created), INTEGRATION=str(Path(__file__).resolve().parents[1] / 'room.tcl'),
+                   ROOM_TCL=str(doc.ctx.room_tcl))
+    doc.xschem('''
+xschem clear force schematic
+source $::env(INTEGRATION)
+load $::env(ROOM_TCL) Core
+rename tk_getSaveFile original_tk_getSaveFile
+proc tk_getSaveFile {args} {return $::env(CREATED)}
+rename tk_messageBox original_tk_messageBox
+proc tk_messageBox {args} {error "unexpected dialog: $args"}
+xschem instance res.sym 0 0 0 0 {name=R1 value=1k}
+xschem instance vdd.sym 0 -30 0 0 {name=l1 lab=VDD}
+xschem instance gnd.sym 0 30 0 0 {name=l2 lab=GND}
+room_file_saveas
+if {![file exists $::env(CREATED)]} {error "creation wrote no ROOM file"}
+''')
+    doc.path = created
+    doc.cell = 'created'
+    doc.save('xschem setprop instance R1 value 6.8k')
+    doc.xschem('if {[xschem getprop instance R1 value] ne "6.8k"} {error "created value lost"}')
+    nets = doc.nets()
+    require(len(nets) == 2 and dict(nets) == {'VDD': {(0, -30)}, 'GND': {(0, 30)}},
+            f'Created terminal connectivity: {nets}')
+    objects = list(doc.objects().values())
+    require(len([l for l in objects if l.startswith('instance ')]) == 3, 'Created instance count')
+    require(sum('{name=R1}' in l and '{value=6.8k}' in l for l in objects) == 1, 'Created ROOM value')
+
+
+def exact_supplies(doc):
+    """Fixed fixture oracle, independent of the editor and converter's netlist."""
+    expected = {'VDD': {(0, -100), (0, -30), (200, -30)},
+                'GND': {(0, 30), (0, 100), (200, 30), (200, 100)}}
+    nets = doc.nets()
+    require(len(nets) == 2 and dict(nets) == expected, f'Exact terminal connectivity: {nets}')
+    objects = list(doc.objects().values())
+    require(len([l for l in objects if l.startswith('instance ')]) == 5, f'Unexpected instances: {objects}')
+    require(sum('{name=R1}' in l and '{value=4.7k}' in l for l in objects) == 1,
+            'ROOM did not store exactly one R1 with the edited value')
+
+
+def case_lifecycle(doc):
+    doc.save('xschem setprop instance R1 value 4.7k')
+    exact_supplies(doc)
+    doc.xschem('if {[xschem getprop instance R1 value] ne "4.7k"} {error "reopened value"}')
+    baseline = doc.objects()
+    # Each deletion is one undo unit. Save both the deletion and its undo in the same editor.
+    for edit in ('xschem select wire 0', 'xschem select instance R1'):
+        doc.save(edit + '\nxschem delete')
+        require(len(doc.objects()) == len(baseline) - 1, 'Deletion left residue or removed extra objects')
+        # Undo must occur in the editor that deleted, so restore the fixture for the next session.
+        # A separate run below checks undo across a save, then a new-process reopen.
+        doc.ctx.probe('make', doc.ctx.sources['supplies'], doc.path)
+        doc.save('xschem setprop instance R1 value 4.7k')
+        baseline = doc.objects()
+        doc.save(edit + '\nxschem delete' + SAVE + 'xschem undo\n')
+        require(doc.objects() == baseline, 'Undo across save changed ids, values or left residue')
+        exact_supplies(doc)
+
+
+def case_refusal_recovery(doc):
+    original = doc.path.read_bytes()
+    # Pause in the SAME editor so Python can compare the file before allowing correction.
+    script = doc.dir / 'recover.tcl'
+    script.write_text(WRAPPER % (R9_GND + '''
+xschem setprop instance R1 value 4.7k
+xschem instance vdd.sym 600 30 0 0 {name=l8 lab=VDD}
+if {![catch {xschem save} why]} {error "short accepted"}
+if {![xschem get modified] || [xschem getprop instance R1 value] ne "4.7k"} {error "edit lost"}
+if {![string match "*short*" $why]} {error "wrong refusal: $why"}
+close [open $::env(WORK)/refused w]
+set deadline [expr {[clock milliseconds] + 30000}]
+while {![file exists $::env(WORK)/correct]} {
+    if {[clock milliseconds] > $deadline} {error "correction timed out"}
+    after 50
+}
+xschem select instance l8
+xschem delete
+''' + SAVE))
+    process = subprocess.Popen([str(a) for a in doc.ctx.xschem + ['--script', script, doc.path]],
+                               env=dict(doc.env, BEFORE=str(doc.dir / 'recovered.spice')),
+                               cwd=doc.dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        deadline = time.monotonic() + 60
+        while not (doc.dir / 'refused').exists() and process.poll() is None and time.monotonic() < deadline:
+            time.sleep(.05)
+        require((doc.dir / 'refused').exists(), 'Editor did not report refusal')
+        require(doc.path.read_bytes() == original, 'Refused short changed file bytes')
+        (doc.dir / 'correct').touch()
+        output, _ = process.communicate(timeout=60)
+        (doc.dir / 'recover.log').write_text(output)
+        require(process.returncode == 0, 'Correction failed: ' + output[-1500:])
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.communicate()
+    doc.xschem('if {[xschem getprop instance R1 value] ne "4.7k"} {error "recovered edit lost"}')
+    require(room_nets_at(doc, (600, 30)) == ['GND'], f'Recovered connectivity: {doc.nets()}')
+    require(not room_nets_at(doc, (600, -30)), 'Open pin acquired a net')
+    require(sum('{name=R9}' in l for l in doc.objects().values()) == 1, 'R9 duplicated or lost')
+    require(not any('{name=l8}' in l for l in doc.objects().values()), 'Shorting label remains')
 
 
 def case_move_stretch(doc):
@@ -484,6 +593,9 @@ def case_other_tool_name_on_wire(doc):
 
 # name, fixture, (probe edit args), case function
 CASES = [
+    ('create through Save as ROOM, edit, save and reopen in a new editor', 'supplies', case_create),
+    ('exact values and connectivity after delete, save and undo', 'supplies', case_lifecycle),
+    ('short refusal preserves bytes and edits, correction saves in same editor', 'supplies', case_refusal_recovery),
     ('move a pin with three wires (stretch)', 'star', case_move_stretch),
     ('a move that detaches a device from its wires saves and reopens identically', 'star', case_detach),
     ('rotate a wired device', 'star', case_rotate),
@@ -529,23 +641,31 @@ class Context:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--root', type=Path, default=Path('/home/louis/Code/ihp-xschem-proto'))
+    p.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[3])
+    p.add_argument('--room-prefix', type=Path)
+    p.add_argument('--room-tcl', type=Path)
+    p.add_argument('--xschem-prefix', type=Path)
+    p.add_argument('--work-dir', type=Path)
     p.add_argument('--variant', default='free', help='uses install/<variant> and build/<variant>')
     p.add_argument('cases', nargs='*', help='substrings of case names to run (default: all)')
     args = p.parse_args()
     ctx = Context()
     root = args.root.resolve()
     ctx.install = root / 'install' / args.variant
-    room = ctx.install / 'room'
-    ctx.work = root / 'build' / args.variant / ('freedraw-' + str(time.time_ns()))
+    room = (args.room_prefix or ctx.install / 'room').resolve()
+    ctx.room = room
+    ctx.room_tcl = (args.room_tcl or room / 'lib/roomtcl.so').resolve()
+    ctx.xprefix = (args.xschem_prefix or ctx.install / 'xschem').resolve()
+    ctx.work = (args.work_dir or root / 'build' / args.variant / ('freedraw-' + str(time.time_ns()))).resolve()
     (ctx.work / 'tmp').mkdir(parents=True)
     # One private X server for every process: concurrent `xvfb-run -a` calls race for displays.
     xvfb = subprocess.Popen(['Xvfb', '-displayfd', '1', '-screen', '0', '1280x800x24'], stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, text=True)
     display = xvfb.stdout.readline().strip()
+    require(display.isdigit(), 'Xvfb failed to allocate a display')
     try:
         # The converter (room_probe make) reads symbols from Xschem's library path, as Xschem does.
-        library = f'{ctx.install}/xschem/share/xschem/xschem_library/devices'
+        library = str(ctx.xprefix / 'share/xschem/xschem_library/devices')
         ctx.env = dict(os.environ, HOME=str(ctx.work), TMPDIR=str(ctx.work / 'tmp'), DISPLAY=':' + display,
                        XSCHEM_LIBRARY_PATH=library)
         ctx.probe_bin = ctx.work / 'room_probe'
@@ -558,7 +678,7 @@ def main():
                        'launcher': fixtures / 'launcher_tb.sch', 'crossing': fixtures / 'crossing_pin.sch',
                        'crossing_labels': fixtures / 'crossing_labels.sch', 'crossing_label_on': fixtures / 'crossing_label_on.sch',
                        'pin_on_pin': fixtures / 'pin_on_pin.sch',
-                       'cmos': root / 'XSchem-roomdb/xschem-src/xschem_library/examples/cmos_inv.sch'}
+                       'cmos': Path(__file__).resolve().parents[2] / 'xschem-src/xschem_library/examples/cmos_inv.sch'}
         rc = ctx.work / 'xschemrc'
         rc.write_text(f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{ctx.work}/tmp}}
@@ -566,8 +686,9 @@ set xschem_execute_scripts no
 set autotrim_wires 0
 set keep_symbols 1
 ''')
-        ctx.xschem = [ctx.install / 'xschem/bin/xschem', '-r', '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no']
+        ctx.xschem = [ctx.xprefix / 'bin/xschem', '-r', '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no']
         selected = [c for c in CASES if not args.cases or any(s in c[0] for s in args.cases)]
+        require(bool(selected), 'No editor cases matched')
         passed = 0
         for name, fixture, function in selected:
             try:
@@ -579,6 +700,7 @@ set keep_symbols 1
         print(f'{passed}/{len(selected)} PASS; artifacts: {ctx.work}')
     finally:
         xvfb.terminate()
+        xvfb.wait(timeout=10)
     if passed != len(selected):
         sys.exit(1)
 
