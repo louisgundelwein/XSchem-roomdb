@@ -15,6 +15,7 @@ fixtures/crossing_pin.sch (R9's pin where two wires cross), fixtures/pin_on_pin.
 labels touching without wires), cmos_inv. Fixtures are converted with Xschem's library path.
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -119,12 +120,20 @@ class Doc:
         _, _, before = self.xschem(edit + SAVE)
         self.consistent(before)
 
-    def objects(self):
+    def object_records(self):
         out = run([self.ctx.probe_bin, 'objects', self.path], self.env, self.dir)
-        lines = out.splitlines()
-        objects = {tuple(l.split()[:2]): l for l in lines}
-        require(len(objects) == len(lines), 'Duplicate ROOM object ids')
+        return [json.loads(line) for line in out.splitlines()]
+
+    def objects(self):
+        records = self.object_records()
+        objects = {tuple(r['record'].split()[:2]): r['record'] for r in records}
+        require(len(objects) == len(records), 'Duplicate ROOM object ids')
         return objects
+
+    def symbols(self):
+        records = [r for r in self.object_records() if r['record'].startswith('instance ')]
+        require(all(r['symbol'].endswith('.sym') for r in records), 'Missing external symbol property')
+        return sorted(r['symbol'] for r in records)
 
     def nets(self):
         out = run([self.ctx.probe_bin, 'nets', self.path], self.env, self.dir)
@@ -371,6 +380,7 @@ def case_id_reuse(doc):
 def only_r1_changes(doc, edit):
     old = doc.objects()
     doc.save(edit)
+    require(doc.objects().keys() == old.keys(), 'Value edit added or removed object ids')
     changed = [f'{old[k]} -> {doc.objects().get(k)}' for k in old if '{name=R1}' not in old[k] and old[k] != doc.objects().get(k)]
     require(not changed, 'records nobody edited changed: ' + '; '.join(changed))
 
@@ -392,7 +402,7 @@ def case_gnd(doc):
 
 def case_supplies(doc):
     doc.save('xschem setprop instance R1 value 2k')
-    symbols = sorted(re.search(r' (\S+\.sym) ', l).group(1) for l in doc.objects().values() if l.startswith('instance'))
+    symbols = doc.symbols()
     require(symbols == ['capa.sym', 'gnd.sym', 'gnd.sym', 'res.sym', 'vdd.sym'], f'symbols changed: {symbols}')
 
 
@@ -431,7 +441,7 @@ xschem undo
 def case_launcher(doc):
     # Xschem's stock launcher.sym (in about a third of real testbenches) must open like gnd.sym.
     doc.save('xschem setprop instance R1 value 2k')
-    symbols = sorted(re.search(r' (\S+\.sym) ', l).group(1) for l in doc.objects().values() if l.startswith('instance'))
+    symbols = doc.symbols()
     require(symbols == ['gnd.sym', 'launcher.sym', 'res.sym', 'vdd.sym'], f'symbols changed: {symbols}')
 
 
@@ -689,6 +699,23 @@ CASES = [
 ]
 
 
+def check_probe_records(ctx):
+    """Check the compiled independent reader with adversarial property bytes, without an editor."""
+    doc = Doc(ctx, 'probe-records', 'supplies')
+    before = doc.objects()
+    value = 'first\ninstance 999 fake.sym 0,0 0\r\t"quoted"\\last'
+    ctx.probe('setproperty', doc.path, 'R1', 'reader.test', value)
+    after = doc.objects()
+    require(after.keys() == before.keys(), 'Multiline property created phantom records')
+    changed = [key for key in before if before[key] != after[key]]
+    require(len(changed) == 1 and '{name=R1}' in after[changed[0]], 'Wrong object changed')
+    require(after[changed[0]] == before[changed[0]] + ' {reader.test=' + value + '}',
+            'Probe altered property bytes')
+    require(doc.symbols() == ['capa.sym', 'gnd.sym', 'gnd.sym', 'res.sym', 'vdd.sym'],
+            'External symbol paths differ from the source fixture')
+    print('PASS independent probe record boundaries, exact bytes and symbol properties')
+
+
 class Context:
     pass
 
@@ -733,6 +760,7 @@ def main():
                        'crossing_labels': fixtures / 'crossing_labels.sch', 'crossing_label_on': fixtures / 'crossing_label_on.sch',
                        'pin_on_pin': fixtures / 'pin_on_pin.sch',
                        'cmos': Path(__file__).resolve().parents[2] / 'xschem-src/xschem_library/examples/cmos_inv.sch'}
+        check_probe_records(ctx)
         rc = ctx.work / 'xschemrc'
         rc.write_text('if {$USER_CONF_DIR ne [file join $env(HOME) .xschem]} {error "Nonisolated USER_CONF_DIR"}\n' + f'''set XSCHEM_LIBRARY_PATH {{{library}}}
 set XSCHEM_TMP_DIR {{{ctx.work}/tmp}}

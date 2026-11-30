@@ -125,25 +125,49 @@ std::string properties(const std::vector<room::Property> &list)
     return out;
 }
 
+// JSON strings preserve record boundaries and every property byte, including control characters.
+std::string jsonString(const std::string &value)
+{
+    std::ostringstream out;
+    out << '"';
+    for (unsigned char c : value) {
+        if (c == '"' || c == '\\') out << '\\' << c;
+        else if (c < 0x20) out << "\\u00" << std::hex << std::setw(2) << std::setfill('0') << int(c);
+        else out << c;
+    }
+    out << '"';
+    return out.str();
+}
+
 // One line per schematic shape or instance, so tests can compare objects by id.
 int objects(const std::string &path)
 {
     const auto db = room::Database::loadFromFile(path);
     for (const auto &cell : db.lib().cells()) if (const auto *view = cell.findContent(room::ViewType::Schematic)) {
         for (const auto &s : view->block().shapes()) {
-            std::cout << "shape " << s.id();
+            std::ostringstream out;
+            out << "shape " << s.id();
             std::vector<room::Point> points;
             if (const auto *r = s.rect()) points = {{r->box.llx, r->box.lly}, {r->box.urx, r->box.ury}};
             else if (const auto *g = s.polygon()) points = g->points;
             else if (const auto *g = s.path()) points = g->points;
             else if (const auto *t = s.text()) points = {t->position};
             else if (const auto *a = s.arc()) points = {a->center};
-            for (const auto &q : points) std::cout << " " << q.x << "," << q.y;
-            std::cout << properties(s.properties()) << '\n';
+            for (const auto &q : points) out << " " << q.x << "," << q.y;
+            out << properties(s.properties());
+            std::cout << "{\"record\":" << jsonString(out.str()) << "}\n";
         }
-        for (const auto &i : view->block().instances())
-            std::cout << "instance " << i.id() << " " << i.cellName() << " " << i.transform().x << "," << i.transform().y
-                      << " " << int(i.transform().orient) << properties(i.properties()) << '\n';
+        for (const auto &i : view->block().instances()) {
+            std::ostringstream out;
+            out << "instance " << i.id() << " " << i.cellName() << " " << i.transform().x << "," << i.transform().y
+                      << " " << int(i.transform().orient) << properties(i.properties());
+            // The stored cell name need not be the external Xschem symbol path.
+            std::string symbol;
+            for (const auto &p : i.properties())
+                if (p.name == "editor.xschem.symbol") symbol = p.value;
+            std::cout << "{\"record\":" << jsonString(out.str())
+                      << ",\"symbol\":" << jsonString(symbol) << "}\n";
+        }
     }
     return 0;
 }
@@ -191,6 +215,14 @@ int main(int argc, char **argv)
                 return;
             }
             throw std::runtime_error(std::string("No net at ") + argv[3]);
+        });
+        if (mode == "setproperty" && argc == 6) return editNets(argv[2], [&](room::Block &block) {
+            for (auto &i : block.instances()) {
+                bool named = false;
+                for (const auto &p : i.properties()) if (p.name == "name" && p.value == argv[3]) named = true;
+                if (named) { i.properties().push_back({argv[4], argv[5]}); return; }
+            }
+            throw std::runtime_error("Instance not found");
         });
         if (mode == "setshape" && argc == 5) return editNets(argv[2], [&](room::Block &block) {
             int set = 0;
