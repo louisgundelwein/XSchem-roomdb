@@ -98,6 +98,7 @@ class Doc:
         ctx.probe('make', ctx.sources[fixture], self.path)
         self.cell = 'cmos_inv' if fixture == 'cmos' else ctx.sources[fixture].stem
         self.sessions = 0
+        self.export_status = 0
         self.export_diagnostics = []
         self.export_warnings = None
 
@@ -134,15 +135,23 @@ class Doc:
         run([self.ctx.room / 'bin/room_to_xschem', self.path, self.cell, exported], self.env, self.dir)
         out_dir = self.dir / f's{self.sessions}-export'
         out_dir.mkdir()
-        status, output = run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir, exported],
-                             self.env, self.dir, check=False)
+        # statusmsg() writes ERC messages to infowindow_text, not stderr with a display.
+        # --script runs after CLI netlisting; -q retains Xschem's own exit code.
+        capture = out_dir / 'capture-erc.tcl'
+        capture.write_text('set f [open $::env(ERC_LOG) w]\n'
+                           'puts $f [xschem get infowindow_text]\nclose $f\n')
+        erc_log = out_dir / 'erc.log'
+        status, output = run(self.ctx.xschem + ['-n', '-s', '-q', '-o', out_dir,
+                                               '--script', capture, exported],
+                             dict(self.env, ERC_LOG=str(erc_log)), self.dir, check=False)
         (out_dir / 'native.log').write_text(output)
-        diagnostics = [line for line in output.splitlines() if line.startswith('Error:')]
-        require(status == (10 if self.export_diagnostics else 0)
+        erc = erc_log.read_text()
+        diagnostics = [line for line in erc.splitlines() if line.startswith('Error:')]
+        require(status == self.export_status
                 and diagnostics == self.export_diagnostics,
                 f'Unexpected export exit/diagnostics: {status}, {diagnostics}')
         if self.export_warnings is not None:
-            warnings = [line for line in output.splitlines() if line.startswith('Warning:')]
+            warnings = [line for line in erc.splitlines() if line.startswith('Warning:')]
             require(warnings == self.export_warnings, f'Unexpected export warnings: {warnings}')
         require(canonical(out_dir / exported.with_suffix('.spice').name) == canonical(before),
                 f'converter export netlist differs from the editor netlist ({out_dir})')
@@ -435,6 +444,7 @@ def case_pin_on_wire(doc):
 
 
 def case_pin_on_crossing(doc):
+    doc.export_status = 10
     doc.export_diagnostics = ['Error: net to named instance pin shorted: #net2 - #net1']
     doc.export_warnings = ['Warning: open net: #net2']
     # R9's top pin lies where two wires cross. Xschem gives the pin one wire's net and keeps the other
@@ -486,6 +496,8 @@ def case_review_foreign_under_wire_end(doc):
 
 
 def case_review_foreign_under_wire_middle(doc):
+    doc.export_status = 10
+    doc.export_warnings = []
     doc.export_diagnostics = ['Error: undriven node: #net2']
     # Same, but the new wire passes through (0,-60): saved; the term stays with VDD's successor only.
     # A later Xschem pin at that point is refused (point in two nets), not stored twice.
@@ -493,8 +505,19 @@ def case_review_foreign_under_wire_middle(doc):
     doc.save('xschem select wire 0\nxschem delete\nxschem wire -100 -60 100 -60')
     require(len(room_nets_at(doc, (0, -60))) == 1, f'term at (0,-60): {doc.nets()}')
     before = doc.path.read_bytes()
-    status, out, _ = doc.xschem('xschem instance res.sym 0 -30 0 0 {name=R5 value=5k}' + SAVE, check=False)
-    require(status != 0 and 'into two nets' in out and doc.path.read_bytes() == before, f'not refused: {out[-300:]}')
+    status, out, _ = doc.xschem('''xschem instance res.sym 0 -30 0 0 {name=R5 value=5k}
+xschem netlist $::env(BEFORE)
+if {![catch {xschem save} message]} {error "ambiguous pin saved"}
+if {![xschem get modified]} {error "editor lost its edit"}
+error $message
+''', check=False)
+    expected = (f'ERR Cannot save ROOM; editor edits retained: {doc.path} [supplies]: '
+                'Wires would put point (0, -60000) into two nets: #net2 and #net1; '
+                'another tool connects them there without a wire, so join them with a wire; '
+                'editor edits retained, file unchanged')
+    require(status == 1 and [l for l in out.splitlines() if l.startswith('ERR ')] == [expected],
+            f'Unexpected later pin refusal: {status}, {out[-600:]}')
+    require(doc.path.read_bytes() == before, 'later pin refusal changed the file')
 
 
 def case_review_undo_across_save(doc):

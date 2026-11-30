@@ -51,10 +51,14 @@ def one(args, number, case):
     status, output = command([args.build / 'install/room/bin/xschem_to_room', source, document],
                              env, source.parent, work / 'convert.log')
     if status:
-        if status != 2:
+        # The CLI returns 2 for reported import errors and 4 for exceptions
+        # (reportFailures). The frozen case checks the exact code and diagnostic.
+        if status not in (2, 4):
             raise RuntimeError(f'Unexpected converter exit {status}: {work}/convert.log')
-        errors = [l for l in output.splitlines() if l.startswith('error:')]
-        return {'id': case['id'], 'status': 'converter_refused',
+        errors = [l for l in output.splitlines() if l.startswith(('error:', 'warning:'))]
+        if not errors:
+            raise RuntimeError(f'Converter refusal without diagnostic: {work}/convert.log')
+        return {'id': case['id'], 'status': 'converter_refused', 'exit_code': status,
                 'diagnostic': normalize(' '.join(errors))}
     before = net_records(args.probe, document, env, work, 'before')
     rc, script = work / 'xschemrc', work / 'save.tcl'

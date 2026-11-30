@@ -1136,33 +1136,39 @@
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_BiAS.sch": {
       "status": "saved"
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_no_mim.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_test_xyce.sch": {
       "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_test_xyce_no_mim.sch": {
       "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/OTA33_BiAS.sch": {
       "status": "saved"
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/OTA3C.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/SHUNT_3V1.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/11STG_VCO.sch": {
       "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
@@ -1479,61 +1485,74 @@
     },
     "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_BiAS.sch": {
       "status": "saved"
     },
     "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_no_mim.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_test_xyce.sch": {
       "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_test_xyce_no_mim.sch": {
       "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/cdl/test_circ_complett_NOio_07.sch": {
       "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/cdl/test_circ_complett_io_06.sch": {
       "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/cdl/test_only_io.sch": {
       "diagnostic": "error: Instance x6 (symbol tcleval([xschem get current_dirname]/io_ana.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/BG06_mc_print_raw.sch": {
       "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/BG12_print_raw.sch": {
       "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/BG16_rppd_raw.sch": {
       "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/BG18_rppd_io.sch": {
       "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/OTA33.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/OTA33_BiAS.sch": {
       "status": "saved"
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/OTA3C.sch": {
       "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/dc_pnpMPA.sch": {
       "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
@@ -1545,11 +1564,13 @@
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/regulator_50mA_io.sch": {
       "diagnostic": "error: Instance x2 (symbol tcleval([xschem get current_dirname]/io_pwr.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/BG/design_data/xschem/simulations/regulator_50mA_io_02.sch": {
       "diagnostic": "error: Instance x2 (symbol tcleval([xschem get current_dirname]/io_pwr.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer.sch": {
       "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
@@ -1853,55 +1874,68 @@
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_bandwidth.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_bandwidth_mc.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_cmrr.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_noise.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_ochoa.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_ochoa_mc.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_openloop.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_ac_psrr.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_dc_max_gain.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_dc_max_gain_mc.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_op_point.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_op_power.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-opamp/0X_SimDefs/opamp_cascode_op_vos.sch": {
       "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-symbols/sky130_tests/LACG.sch": {
       "status": "saved"
@@ -2100,7 +2134,8 @@
     },
     "sky130-symbols/sky130_tests/test_generators.sch": {
       "diagnostic": "error: Instance p1 (symbol sky130_tests/tier.tcl(@lab\\)): symbol reference is a generator command, which only Xschem can run",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-symbols/sky130_tests/test_hvl_cells.sch": {
       "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 290 -730 1010 -330 {flags=graph",
@@ -2108,7 +2143,8 @@
     },
     "sky130-symbols/sky130_tests/test_inv.sch": {
       "diagnostic": "error: Bus tap l19 is not supported: its net name depends on bus slicing only Xschem does",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "sky130-symbols/sky130_tests/test_jfet.sch": {
       "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 590 -1150 1390 -750 {flags=graph",
@@ -2271,7 +2307,8 @@
     },
     "xschem/xschem_library/examples/greycnt.sch": {
       "diagnostic": "error: Bus tap l10 is not supported: its net name depends on bus slicing only Xschem does",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/examples/lightning.sch": {
       "status": "saved"
@@ -2372,7 +2409,8 @@
     },
     "xschem/xschem_library/examples/test_bus_tap.sch": {
       "diagnostic": "error: Bus tap l5 is not supported: its net name depends on bus slicing only Xschem does",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/examples/test_doublepin.sch": {
       "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
@@ -2406,15 +2444,18 @@
     },
     "xschem/xschem_library/examples/test_parametric_ports/buf.sch": {
       "diagnostic": "error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/examples/test_parametric_ports/double_buf.sch": {
       "diagnostic": "error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/examples/test_parametric_ports/inv.sch": {
       "diagnostic": "error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/examples/test_parametric_ports/tb_param_ports.sch": {
       "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1650 -1070 2130 -700 {flags=graph",
@@ -2439,15 +2480,18 @@
     },
     "xschem/xschem_library/generators/test_generators.sch": {
       "diagnostic": "error: Instance p1 (symbol tier.tcl(@lab\\)): symbol reference is a generator command, which only Xschem can run",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/generators/test_mosgen.sch": {
       "diagnostic": "error: Instance M1 (symbol mosgen.tcl(@model\\)): symbol reference is a generator command, which only Xschem can run",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/generators/test_symbolgen.sch": {
       "diagnostic": "error: Instance x1 (symbol symbolgen.tcl(inv,@ROUT\\)): symbol reference is a generator command, which only Xschem can run",
-      "status": "converter_refused"
+      "status": "converter_refused",
+      "exit_code": 4
     },
     "xschem/xschem_library/gschem_import/MSA-2643.sch": {
       "status": "saved"
