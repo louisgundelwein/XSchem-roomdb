@@ -35,8 +35,11 @@ did not show (other properties, newer-schema fields) for a returning id.
 
 Save first resolves net names the way the netlister does, so every wire carries the name
 Xschem shows (the saved ROOM net name does not depend on a netlist run). It also stages each
-instance's pin points: the adapter keeps a net's id and signal type through the pins and
-wires it shares with the earlier net, never through points where an old wire only ended.
+instance's pin points with the instance and the net the netlister gave each pin: the adapter keeps a net's id and
+signal type through the pins and wires it shares with the earlier net, never through points where
+an old wire only ended, and stores pins that touch without a wire (`gnd.sym` on a device pin, two
+device pins on one point) as a net, as Xschem connects them. Two named nets on one such point are
+a short and refuse the save.
 
 ## Refused
 
@@ -101,13 +104,16 @@ integrations/xschem_native/isolation-check.sh "$P/build/$V/isolation"
   beside an unrelated edit; on `cmos_inv`, the saved name after joining D and `#net2` without
   netlisting, and a refused save after the clipboard id file could not be written.
 - `freedraw.py`: edits checked without Xschem's ROOM reader: the `room_to_xschem` export's
-  netlist must equal the editor's, and ROOM net names must group wires like Xschem. Cases on
+  netlist must equal the editor's, and ROOM net names must group wires and connected pins like
+  Xschem. Cases on
   `fixtures/star.sch` (a pin with three wires): stretch move, rotate, copy of a wired group,
   delete of a wired device, a T junction, a move that detaches a device from its wires; on
   `cmos_inv`: no reuse of deleted ids after reopen, a parameter edit (after a netlist run) and a
   disk undo changing no other record, `gnd.sym` placement, a stale save from a second editor;
-  on `supplies.sch`: a converted schematic with `gnd.sym` and `vdd.sym`; on `two_rails.sch`: a
-  refused power-ground join recovered by undo.
+  on `supplies.sch`: a converted schematic with `gnd.sym` and `vdd.sym`, supply symbols and device
+  pins touching without wires, a label on a wired pin, a short of two labels on one pin (refused);
+  on `pin_on_pin.sch`: a converted file gets its pin-to-pin nets on the first save and loses one
+  with its label; on `two_rails.sch`: a refused power-ground join recovered by undo.
 - `blockers.tcl` (run with `REVIEW_FILE`): undo after a saved move in both undo backends,
   and exact quotes, backslashes and braces.
 - `isolation-check.sh`: every C source differing from `d73ae80` preprocesses identically

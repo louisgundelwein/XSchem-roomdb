@@ -4346,7 +4346,7 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
   my_free(_ALLOC_ID_, &xctx->room_path);
   if(room) my_strdup2(_ALLOC_ID_, &xctx->room_path, xctx->sch[xctx->currsch]);
   /* A failure is reported here; a later save then refuses. */
-  if(room) room_send_pins(rx_set_loaded_pins, "Cannot report loaded pins to ROOM");
+  if(room) room_send_pins(0);
 #endif
   check_collapsing_objects();
   if(!(reset_undo & 8) && tclgetboolvar("autotrim_wires")) trim_wires();

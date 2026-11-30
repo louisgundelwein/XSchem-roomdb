@@ -376,19 +376,27 @@ static int room_emit(char kind, int layer, int rotation, int flip, const double 
   return ok ? 1 : room_failure(error, "Cannot stage ROOM object");
 }
 
-/* Instance pin points let ROOM keep a net's id and type through the pins it connects. Sent as
- * staged pins on save, and once after loading, so ROOM compares Xschem's pins with Xschem's. */
-static int room_send_pins(int (*send)(rx_document *, const double *, size_t, rx_error **), const char *failure)
+/* Instance pins let ROOM keep a net's id and type through the pins it connects and store pins that
+ * touch without a wire as Xschem connects them. Sent once after loading (no net names), so ROOM
+ * compares Xschem's pins with Xschem's on save, and when staging with the net the netlister gave
+ * each pin (room_resolve_net_names ran prepare_netlist_structs). */
+static int room_send_pins(int staged)
 {
-  rx_error *error = NULL; double *xy = NULL; size_t n = 0; int i, j, ok;
+  rx_error *error = NULL; rx_pin *pins = NULL; size_t n = 0; int i, j, ok;
   for(i = 0; i < xctx->instances; ++i) if(xctx->inst[i].ptr >= 0) {
     int rects = xctx->sym[xctx->inst[i].ptr].rects[PINLAYER];
-    if(rects) my_realloc(_ALLOC_ID_, &xy, (n + 2 * rects) * sizeof(double));
-    for(j = 0; j < rects; ++j, n += 2) get_inst_pin_coord(i, j, &xy[n], &xy[n + 1]);
+    if(rects) my_realloc(_ALLOC_ID_, &pins, (n + rects) * sizeof(rx_pin));
+    for(j = 0; j < rects; ++j, ++n) {
+      const char *node = staged && xctx->inst[i].node ? xctx->inst[i].node[j] : NULL;
+      get_inst_pin_coord(i, j, &pins[n].x, &pins[n].y);
+      pins[n].instance = (size_t)i;
+      pins[n].net = room_string(node);
+    }
   }
-  ok = send(xctx->room_document, xy, n, &error);
-  my_free(_ALLOC_ID_, &xy);
-  return ok ? 1 : room_failure(error, failure);
+  ok = staged ? rx_append_pins(xctx->room_document, pins, n, &error)
+              : rx_set_loaded_pins(xctx->room_document, pins, n, &error);
+  my_free(_ALLOC_ID_, &pins);
+  return ok ? 1 : room_failure(error, staged ? "Cannot stage ROOM pins" : "Cannot report loaded pins to ROOM");
 }
 
 /* Resolve net names as the netlister does, so wires carry the names Xschem shows (a join of D
@@ -489,7 +497,7 @@ static int room_save_checked(const char *name, int fast)
     xInstance *p = &xctx->inst[i]; double v[] = {p->x0,p->y0};
     if(!room_emit('C',0,p->rot,p->flip,v,2,p->name,p->prop_ptr,p->room_id)) return 0;
   }
-  if(!room_send_pins(rx_append_pins, "Cannot stage ROOM pins")) return 0;
+  if(!room_send_pins(1)) return 0;
   if(!rx_commit(xctx->room_document, &error)) return room_failure(error, "Cannot save ROOM; editor edits retained");
   if(!stat(name, &st)) xctx->time_last_modify = st.st_mtime;
   xctx->warn_disk_file_modified = 1;
