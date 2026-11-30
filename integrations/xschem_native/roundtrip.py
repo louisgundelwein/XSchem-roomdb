@@ -2,7 +2,8 @@
 """Open-equivalence check: for each flat .sch, the SPICE netlist Xschem writes from the .sch must
 equal the netlist it writes from the same design converted to .room, up to one bijective renaming
 of Xschem's anonymous netN names (their numbers follow object order). Designs ROOM refuses to open
-(hierarchy, generators, ...) are listed with their reason; any other failure fails the run.
+(hierarchy, generators, ...) or the converter refuses (a symbol it cannot resolve) are listed with
+their reason; any other failure fails the run.
 Known limit: KNOWN_DIFFERENCES below.
 """
 import argparse
@@ -55,8 +56,11 @@ def main():
         (HERE / '../../xschem-src/xschem_library/examples').resolve().glob('*.sch'))
     work = root / 'build' / args.variant / ('roundtrip-' + str(time.time_ns()))
     (work / 'tmp').mkdir(parents=True)
-    # The converter reads symbols from Xschem's library path, as Xschem does.
-    library = f'{install}/xschem/share/xschem/xschem_library/devices:{install}/xschem/share/xschem/xschem_library/examples'
+    # The converter reads symbols from Xschem's library path, as Xschem does. Only devices are
+    # installed: the examples and the libraries they use come from the source tree.
+    tree = (HERE / '../../xschem-src/xschem_library').resolve()
+    library = ':'.join([f'{install}/xschem/share/xschem/xschem_library/devices', str(tree / 'examples')] +
+                       sorted(str(d) for d in tree.iterdir() if d.is_dir() and d.name not in ('devices', 'examples')))
     env = dict(os.environ, HOME=str(work), TMPDIR=str(work / 'tmp'), XSCHEM_LIBRARY_PATH=library)
     probe = work / 'room_probe'
     run(['g++', '-std=c++17', '-O1', f'-I{room}/include/ROOM/src', f'-I{room}/include/ROOM/utils',
@@ -75,7 +79,14 @@ set xschem_execute_scripts no
         (case / 'room').mkdir()
         shutil.copy(source, case / source.name)
         document = case / (source.stem + '.room')
-        run([probe, 'make', case / source.name, document], env, case)
+        status, out = run([probe, 'make', case / source.name, document], env, case, check=False)
+        if status:
+            # The converter refuses symbols it cannot resolve as Xschem would; anything else fails.
+            if not re.search(r'symbol .* not found|Tcl expression|generator command|Bus tap|only Xschem can evaluate', out):
+                print(out)
+                raise RuntimeError(f'{source.name}: conversion failed')
+            refused.append((source.name, 'converter: ' + out.strip().splitlines()[-1][:150]))
+            continue
         run(xschem + ['-o', case / 'sch', case / source.name], env, case, check=False)
         status, out = run(xschem + ['-o', case / 'room', document], env, case, check=False)
         reason = next((line for line in out.splitlines() if 'ROOM' in line and ('Cannot' in line or 'require' in line)), None)
@@ -104,7 +115,8 @@ set xschem_execute_scripts no
         print(f'REFUSED {name}: {reason}')
     for name in known:
         print(f'KNOWN DIFFERENCE {name}: {KNOWN_DIFFERENCES[name][0]}')
-    print(f'{same} identical, {len(refused)} refused at open, {len(known)} known difference, 0 other differ; artifacts: {work}')
+    print(f'{same} identical, {len(refused)} refused (conversion or open), {len(known)} known difference, 0 other differ; '
+          f'artifacts: {work}')
 
 
 if __name__ == '__main__':
