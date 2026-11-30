@@ -10,9 +10,11 @@ and the statuses and mismatch evidence must equal the checked-in baseline case b
 Exit codes: 0 gate passed, 1 gate failed, 2 missing or wrong prerequisites.
 """
 import argparse
+from functools import cache
+import runpy
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import datetime
 import difflib
 import hashlib
@@ -28,6 +30,7 @@ import sysconfig
 from typing import Callable
 
 HERE = Path(__file__).resolve().parent
+sandbox_command = runpy.run_path(str(HERE / "sandbox.py"))["command"]
 DEFAULT_MANIFEST = HERE / "public-corpus.json"
 DEFAULT_BASELINE_DIR = HERE / "corpus-gate-baseline"
 DEFAULT_TOOL_LOCK = HERE / "corpus-gate-tools.json"
@@ -71,6 +74,7 @@ class Tools:
     sharedir: Path      # its XSCHEM_SHAREDIR (system xschemrc and library)
     room_build: Path    # build folder with the ROOM tools a route uses
     timeout: int
+    checkouts: tuple[str, ...] = ()
 
 
 @dataclass
@@ -103,11 +107,12 @@ def sandboxed(tools: Tools, command: list[str], cwd: Path, env: dict, log: Path,
     output as evidence. `overlay` (file, at) shows `file` at path `at` inside the sandbox."""
     tmp = log.with_suffix(".tmp")
     tmp.mkdir(exist_ok=True)
-    wrapped = ["bwrap", "--dev-bind", "/", "/", "--ro-bind", str(tools.sources), str(tools.sources),
-               "--bind", str(tmp), "/tmp", "--unshare-net", "--unshare-pid", "--chdir", str(cwd)]
-    if overlay:
-        wrapped += ["--ro-bind", str(overlay[0]), str(overlay[1])]
-    wrapped += ["--", *command]
+    wrapped = sandbox_command(command, sandbox_runtime(tools), tools.sources,
+                              [tools.sharedir, Path(command[0]), HERE / 'native_pin_dump.tcl',
+                               HERE / 'materialize_symbols.tcl'], log.parent, cwd, overlay, checkouts=tools.checkouts)
+    # clearenv in bubblewrap also removes inherited credentials; forward only this explicit env.
+    position = wrapped.index("--clearenv") + 1
+    wrapped[position:position] = [item for key, value in env.items() for item in ('--setenv', key, value)]
     result = subprocess.run(wrapped, env=env, text=True, capture_output=True, timeout=tools.timeout,
                             errors="replace")
     log.write_text(result.stdout + result.stderr)
@@ -530,7 +535,7 @@ def tool_hashes(tools: Tools, names: list[str]) -> dict:
 # Include shell utilities used by native scripts and ldd's own interpreter.
 RUNTIME_COMMANDS = ("python3", "git", "bwrap", "awk", "gawk", "sh", "bash", "tclsh", "tclsh8.6",
                     "env", "sort", "sed", "grep", "cat", "cut", "tr", "mv", "rm", "cp", "mkdir",
-                    "head", "tail", "readlink", "ldd", "uname", "ps")
+                    "head", "tail", "readlink", "ldd", "uname", "ps", "gzip")
 
 
 def runtime_tree_hashes(root: Path) -> dict[str, str]:
@@ -540,7 +545,7 @@ def runtime_tree_hashes(root: Path) -> dict[str, str]:
             if "site-packages" not in p.relative_to(root).parts and p.is_file()}
 
 
-def system_runtime_hashes(tools: Tools, names: list[str]) -> dict:
+def system_runtime_hashes(tools: Tools, names: list[str], extra_tools: tuple[Path, ...] = ()) -> dict:
     """Pin command resolution, interpreted runtimes and transitive ELF dependency resolution."""
     require(sys.flags.isolated and sys.flags.no_site,
             "Run the gate with python3 -I -S (isolated standard library, no site startup scripts)")
@@ -552,11 +557,12 @@ def system_runtime_hashes(tools: Tools, names: list[str]) -> dict:
     require(Path(sys.executable).resolve() == Path(commands["python3"]["path"]),
             f"Python interpreter is not the pinned /usr/bin/python3: {sys.executable}")
     roots = [Path(sysconfig.get_path("stdlib")), Path("/usr/lib/tcl8.6"),
-             Path("/usr/lib/tcl8"), Path("/usr/lib/tk8.6")]
+             Path("/usr/lib/tcl8"), Path("/usr/lib/tk8.6"),
+             Path("/etc/fonts"), Path("/usr/share/fonts"), Path("/usr/share/fontconfig")]
     trees = {str(root): runtime_tree_hashes(root) for root in roots}
     require(all(trees.values()), "A required system runtime tree is empty")
     files = {"/etc/ld.so.cache": sha256(Path("/etc/ld.so.cache"))}
-    candidates = {tools.xschem, *(tools.room_build / name for name in names),
+    candidates = {tools.xschem, *extra_tools, *(tools.room_build / name for name in names),
                   *(Path(item["path"]) for item in commands.values()),
                   *(Path(path) for tree in trees.values() for path in tree if path.endswith(".so"))}
     dependencies = {}
@@ -577,6 +583,12 @@ def system_runtime_hashes(tools: Tools, names: list[str]) -> dict:
             files[library] = sha256(Path(library))
     return {"commands": commands, "trees": trees, "dependencies": dependencies,
             "files": dict(sorted(files.items()))}
+
+
+@cache
+def sandbox_runtime(tools: Tools) -> dict:
+    """Use the gate's exact pinned runtime inventory for the sandbox mounts too."""
+    return system_runtime_hashes(tools, ROUTE_TOOLS['room-convert'])
 
 
 def execution_hashes(tools: Tools, names: list[str]) -> dict:
@@ -635,6 +647,7 @@ def main(argv=None) -> int:
         expected_tools = {**locked, "room": {name: locked["room"][name] for name in ROUTE_TOOLS[args.route]}}
         require(initial_tools == expected_tools, f"Tool hashes differ from {args.tool_lock}; restore pinned tools or deliberately supply another lock")
         revisions = check_sources(manifest, tools.sources)
+        tools = replace(tools, checkouts=tuple(revisions))
         libraries = [tools.sources / p for p in manifest["libraries"]]
         for folder in libraries:
             require(folder.is_dir(), f"Missing pinned library folder {folder}")
@@ -643,7 +656,7 @@ def main(argv=None) -> int:
         require(baseline is None or baseline["route"] == args.route, f"Baseline {baseline_path} is for another route")
         require(baseline is None or baseline["manifest_sha256"] == sha256(args.manifest), "Manifest differs from the frozen baseline")
         watched_paths = [args.config, args.manifest, args.tool_lock, Path(__file__),
-                         HERE / "native_pin_dump.tcl", HERE / "materialize_symbols.tcl"]
+                         HERE / "native_pin_dump.tcl", HERE / "materialize_symbols.tcl", HERE / "sandbox.py"]
         if baseline is not None:
             watched_paths.append(baseline_path)
         initial_inputs = input_hashes(watched_paths)

@@ -10,6 +10,8 @@ import sys
 # -I -S deliberately excludes this directory from sys.path.
 import runpy
 HERE = Path(__file__).resolve().parent
+gate = runpy.run_path(str(HERE / "corpus_gate.py"))
+sandbox_command = gate["sandbox_command"]
 normalize = runpy.run_path(str(HERE / 'save_expectations.py'))['diagnostic']
 SAVE = '''if {[catch {
 if {$USER_CONF_DIR ne [file join $env(HOME) .xschem]} {error "Nonisolated USER_CONF_DIR"}
@@ -23,8 +25,12 @@ exit 0
 '''
 
 
-def command(argv, env, cwd, log):
-    result = subprocess.run(list(map(str, argv)), cwd=cwd, env=env, capture_output=True,
+def command(argv, env, cwd, log, *, args):
+    wrapped = sandbox_command(argv, args.runtime, args.sources,
+                              [args.sharedir, Path(argv[0])], log.parent, cwd, checkouts=args.checkouts)
+    position = wrapped.index('--clearenv') + 1
+    wrapped[position:position] = [item for key, value in env.items() for item in ('--setenv', key, value)]
+    result = subprocess.run(wrapped, cwd=cwd, env=env, capture_output=True,
                             text=True, timeout=300, errors='strict')
     log.write_text(result.stdout + result.stderr)
     if result.returncode < 0 or result.returncode >= 128:
@@ -32,8 +38,8 @@ def command(argv, env, cwd, log):
     return result.returncode, result.stdout + result.stderr
 
 
-def net_records(probe, document, env, work, tag):
-    status, output = command([probe, 'nets', document], env, work, work / f'{tag}.nets.log')
+def net_records(probe, document, env, work, tag, args):
+    status, output = command([probe, 'nets', document], env, work, work / f'{tag}.nets.log', args=args)
     if status:
         raise RuntimeError(f'ROOM probe failed: {work}/{tag}.nets.log')
     # Keep the multiset of exact net names, types and terminals; only storage ids differ.
@@ -49,7 +55,7 @@ def one(args, number, case):
                XSCHEM_LIBRARY_PATH=library)
     document = work / (source.stem + '.room')
     status, output = command([args.build / 'install/room/bin/xschem_to_room', source, document],
-                             env, source.parent, work / 'convert.log')
+                             env, source.parent, work / 'convert.log', args=args)
     if status:
         # The CLI returns 2 for reported import errors and 4 for exceptions
         # (reportFailures). The frozen case checks the exact code and diagnostic.
@@ -60,7 +66,7 @@ def one(args, number, case):
             raise RuntimeError(f'Converter refusal without diagnostic: {work}/convert.log')
         return {'id': case['id'], 'status': 'converter_refused', 'exit_code': status,
                 'diagnostic': normalize(' '.join(errors))}
-    before = net_records(args.probe, document, env, work, 'before')
+    before = net_records(args.probe, document, env, work, 'before', args)
     rc, script = work / 'xschemrc', work / 'save.tcl'
     rc.write_text(f'set XSCHEM_LIBRARY_PATH {{{library}}}\nset XSCHEM_TMP_DIR {{{work}/tmp}}\n'
                   'set xschem_execute_scripts no\nset autotrim_wires 0\n')
@@ -68,17 +74,16 @@ def one(args, number, case):
     xschem = args.build / 'install/xschem/bin/xschem'
     for tag in ('save', 'reopen'):
         # Each invocation starts a new editor reading the persisted .room, never native .sch.
-        status, output = command(['bwrap', '--dev-bind', '/', '/', '--ro-bind', args.sources, args.sources,
-                                  '--bind', work / 'tmp', '/tmp', '--unshare-net', '--', xschem,
-                                  '-x', '-q', '-r', '--rcfile', rc, '--preinit', 'set xschem_execute_scripts no',
-                                  '--script', script, document], env, source.parent, work / f'{tag}.log')
+        status, output = command([xschem, '-x', '-q', '-r', '--rcfile', rc,
+                                  '--preinit', 'set xschem_execute_scripts no', '--script', script, document],
+                                 env, source.parent, work / f'{tag}.log', args=args)
         if status:
             if status != 1:
                 raise RuntimeError(f'Unexpected editor exit {status}: {work}/{tag}.log')
             errors = [l for l in output.splitlines() if l.startswith('ERR ')]
             return {'id': case['id'], 'status': 'open_refused' if tag == 'save' else 'reopen_failed',
                     'diagnostic': normalize(' '.join(errors))}
-        after = net_records(args.probe, document, env, work, tag)
+        after = net_records(args.probe, document, env, work, tag, args)
         if before != after:
             return {'id': case['id'], 'status': 'nets_changed', 'stage': tag,
                     'before': before, 'after': after}
@@ -97,6 +102,12 @@ def main():
     args.probe = args.build / 'editor-results/room_probe'
     if not args.probe.is_file():
         raise RuntimeError('Run the focused editor suite first to build the independent ROOM probe')
+    manifest = json.loads(gate['DEFAULT_MANIFEST'].read_text())
+    args.checkouts = tuple(gate['check_sources'](manifest, args.sources))
+    args.sharedir = args.build / 'install/xschem/share/xschem'
+    tools = gate['Tools'](args.sources, args.build / 'install/xschem/bin/xschem',
+                          args.sharedir, args.build / 'install/room/bin', 300)
+    args.runtime = gate['system_runtime_hashes'](tools, ['xschem_to_room'], (args.probe,))
     reports = json.loads(args.results.read_text())['cases']
     expected = json.loads((HERE / 'room-save-expected.json').read_text())['cases']
     cases = [c for c in reports if c['status'] in ('pass', 'pass_in_context')]

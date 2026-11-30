@@ -13,10 +13,33 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
+def destination(root: Path, checkout: str) -> Path:
+    """Reject absolute paths, traversal and symlinks escaping the chosen fixture root."""
+    relative = Path(checkout)
+    if relative.is_absolute() or not relative.parts or '..' in relative.parts:
+        raise ValueError(f'Unsafe manifest checkout: {checkout!r}')
+    target = root / relative
+    if target.resolve() == root or not target.resolve().is_relative_to(root):
+        raise ValueError(f'Manifest checkout escapes fixture root: {checkout!r}')
+    return target
+
+
 def fetch(manifest: dict, root: Path):
+    root = root.resolve()
+    configs = manifest['sources'] + manifest['symbol_dependencies']
+    targets = [destination(root, config['checkout']) for config in configs]
+    # Validate the entire manifest and the compatibility link before any git/filesystem writes.
+    for i, target in enumerate(targets):
+        if any(target.resolve().is_relative_to(other.resolve()) or other.resolve().is_relative_to(target.resolve())
+               for other in targets[:i]):
+            raise ValueError(f'Overlapping manifest destinations: {target}')
+    link = destination(root, 'ihp-sg13g2')
+    library = destination(root, 'PDK/ihp-sg13g2')
+    if (link.exists() or link.is_symlink()) and link.resolve() != library.resolve():
+        raise ValueError(f'Unexpected symbol-library location: {link}')
     root.mkdir(parents=True, exist_ok=True)
-    for config in manifest['sources'] + manifest['symbol_dependencies']:
-        target = root / config['checkout']
+    for config, target in zip(configs, targets):
+        destination(root, config['checkout'])
         if target.exists():
             actual = subprocess.check_output(['git', '-C', str(target), 'rev-parse', 'HEAD'], text=True).strip()
             if actual != config['revision']:
