@@ -1,0 +1,214 @@
+{
+  "sources": [
+    {
+      "checkout": "analog-academy",
+      "repo": "https://github.com/IHP-GmbH/IHP-AnalogAcademy",
+      "revision": "133ecf657572e021b5921b5a1b7693abfb209623",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ]
+    },
+    {
+      "checkout": "analog-course",
+      "repo": "https://github.com/iic-jku/analog-circuit-design",
+      "revision": "5635f2f5bb52968ed6c5d6896b2243d023af7edc",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ]
+    },
+    {
+      "checkout": "ihp-bandgap",
+      "repo": "https://github.com/2AMLogic/sg13g2-bandgap",
+      "revision": "48582a27e1aec0e4db9d80380ba38aa320b9749e",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ]
+    },
+    {
+      "checkout": "sky130-symbols",
+      "repo": "https://github.com/StefanSchippers/xschem_sky130",
+      "revision": "fef70fad3804d1c298c70f78de769825d7dfea19",
+      "license": "Apache-2.0",
+      "patterns": [
+        "sky130_tests/**/*.sch",
+        "stdcells/**/*.sch"
+      ]
+    },
+    {
+      "checkout": "sky130-opamp",
+      "repo": "https://github.com/embelon/SKY130_OpAmp",
+      "revision": "c26869301dd6ff19d408ab07793db91e0b400f47",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ]
+    },
+    {
+      "checkout": "tt-opamp",
+      "repo": "https://github.com/dsatizabal/tt06-fet-opamp",
+      "revision": "137d7bee5b41e795a7d80a588f7d210ccc6bcaeb",
+      "license": "Apache-2.0",
+      "patterns": [
+        "xschem/*.sch"
+      ]
+    },
+    {
+      "checkout": "xschem",
+      "repo": "https://github.com/StefanSchippers/xschem",
+      "revision": "830d545128cfa1c1b4450a4b750a3af5bade4c9b",
+      "license": "GPL-2.0-or-later",
+      "patterns": [
+        "xschem_library/**/*.sch"
+      ]
+    },
+    {
+      "checkout": "ihp-to-may2024",
+      "repo": "https://github.com/IHP-GmbH/TO_May2024",
+      "revision": "a6b6e9e8afa2d7e333ee43ca79d4db81d3ac69dc",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ],
+      "sparse": [
+        "*.sch",
+        "*.sym",
+        "xschemrc",
+        "*.tcl"
+      ]
+    },
+    {
+      "checkout": "ihp-to-nov2024",
+      "repo": "https://github.com/IHP-GmbH/TO_Nov2024",
+      "revision": "a0f364b8e40458e480f079547ea8846b1db8da41",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ],
+      "sparse": [
+        "*.sch",
+        "*.sym",
+        "xschemrc",
+        "*.tcl"
+      ]
+    },
+    {
+      "checkout": "ihp-to-dec2024",
+      "repo": "https://github.com/IHP-GmbH/TO_Dec2024",
+      "revision": "1a3293bf66015b833062687558a486bf90d63b52",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ],
+      "sparse": [
+        "*.sch",
+        "*.sym",
+        "xschemrc",
+        "*.tcl"
+      ]
+    },
+    {
+      "checkout": "ihp-to-apr2025",
+      "repo": "https://github.com/IHP-GmbH/TO_Apr2025",
+      "revision": "63e203a0eccfb6028a1a0a8364553e4e979b55b3",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ],
+      "sparse": [
+        "*.sch",
+        "*.sym",
+        "xschemrc",
+        "*.tcl"
+      ]
+    },
+    {
+      "checkout": "ihp-to-july2025",
+      "repo": "https://github.com/IHP-GmbH/TO_July2025",
+      "revision": "b71d2682daecf6e06c23972a4dca91696153e7f0",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ],
+      "sparse": [
+        "*.sch",
+        "*.sym",
+        "xschemrc",
+        "*.tcl"
+      ]
+    },
+    {
+      "checkout": "ihp-to-sep2025",
+      "repo": "https://github.com/IHP-GmbH/TO_Sep2025",
+      "revision": "1756f3afc5900141ae0283ce57006f1175623cdf",
+      "license": "Apache-2.0",
+      "patterns": [
+        "**/*.sch"
+      ],
+      "sparse": [
+        "*.sch",
+        "*.sym",
+        "xschemrc",
+        "*.tcl"
+      ]
+    },
+    {
+      "checkout": "PDK",
+      "repo": "https://github.com/IHP-GmbH/IHP-Open-PDK",
+      "revision": "5e6d592e4002946a4616f798c357f0f3c06cf3b6",
+      "license": "Apache-2.0",
+      "patterns": [
+        "ihp-sg13g2/libs.tech/xschem/sg13g2_tests/*.sch",
+        "ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/*.sch",
+        "ihp-sg13g2/libs.tech/xschem/sg13g2_test_stdcells/*.sch",
+        "ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/*.sch"
+      ],
+      "sparse": [
+        "/ihp-sg13g2/libs.tech/xschem/",
+        "/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/",
+        "/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/"
+      ]
+    }
+  ],
+  "symbol_dependencies": [
+    {
+      "checkout": "PDK",
+      "revision": "5e6d592e4002946a4616f798c357f0f3c06cf3b6",
+      "repo": "https://github.com/IHP-GmbH/IHP-Open-PDK",
+      "license": "Apache-2.0"
+    },
+    {
+      "checkout": "cmos5l-pdk",
+      "repo": "https://github.com/IHP-GmbH/ihp-sg13cmos5l",
+      "revision": "597570eec556a473d1eedb22c055545d4522f442",
+      "license": "Apache-2.0",
+      "sparse": [
+        "/libs.tech/xschem/"
+      ]
+    }
+  ],
+  "libraries": [
+    "xschem/xschem_library",
+    "xschem/xschem_library/devices",
+    "xschem/xschem_library/examples",
+    "xschem/xschem_library/ngspice",
+    "xschem/xschem_library/rom8k",
+    "sky130-symbols",
+    "sky130-symbols/sky130_fd_pr",
+    "PDK/ihp-sg13g2/libs.tech/xschem",
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_pr",
+    "cmos5l-pdk/libs.tech/xschem"
+  ],
+  "contexts": [
+    {
+      "checkout": "sky130-opamp",
+      "pattern": "0X_SimDefs/*.sch",
+      "contexts": {
+        "02_IdeaSim": "01_IdeaDesign",
+        "04_LayoutSim": "03_Layout"
+      }
+    }
+  ]
+}

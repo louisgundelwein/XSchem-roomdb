@@ -22,6 +22,13 @@ jobs:
         run: |
           python3 -m compileall -q integrations/xschem_native
           for script in integrations/xschem_native/*.sh; do bash -n "$script"; done
+      - name: Check corpus sandbox boundaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 blocks unprivileged user namespaces through AppArmor; bwrap needs them.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          python3 -I -S integrations/xschem_native/corpus/security_tests.py
       - name: Compare ordinary build sources and flags
         run: bash integrations/xschem_native/isolation-check.sh "$RUNNER_TEMP/isolation"
       - name: Retain isolation logs
