@@ -11,3 +11,6 @@ xschem-src/src/Makefile
 
 # Editor
 .vscode/
+
+# Python caches of the integration checks
+__pycache__/

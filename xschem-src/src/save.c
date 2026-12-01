@@ -21,8 +21,28 @@
  */
 
 #include "xschem.h"
+#ifdef XSCHEM_HAS_ROOM
+#include <room_xschem.h>
+#endif
 #ifdef __unix__
 #include <sys/wait.h>  /* waitpid */
+#endif
+
+#ifdef XSCHEM_HAS_ROOM
+/* ROOM paths are documents, never Xschem text files. */
+int is_room_document(const char *name)
+{
+  size_t n = name ? strlen(name) : 0;
+  return n >= 5 && !strcmp(name + n - 5, ".room");
+}
+
+/* Editor-local ROOM id for an object created in this session (RX_LOCAL_ID, room_xschem.h). */
+uint64_t room_new_id(void)
+{
+  static uint64_t last;
+  return RX_LOCAL_ID | ++last;
+}
+
 #endif
 
 static void save_undo_freefunc(void **ptr)
@@ -3077,6 +3097,13 @@ static void save_embedded_symbol(xSymbol *s, FILE *fd)
   }
 }
 
+#ifdef XSCHEM_HAS_ROOM
+/* Set while writing a disk undo snapshot of a ROOM document: it keeps the loaded versions and
+ * writes doubles with 17 digits, so undo restores them exactly (ROOM compares exactly). */
+static int room_preserve_versions;
+#define ROOM_DIGITS (room_preserve_versions ? 17 : 16)
+#endif
+
 static void save_inst(FILE *fd, int select_only)
 {
  int i, oldversion;
@@ -3105,7 +3132,11 @@ static void save_inst(FILE *fd, int select_only)
   } else {
     save_ascii_string(inst[i].name, fd, 0);
   }
+#ifdef XSCHEM_HAS_ROOM
+  fprintf(fd, " %.*g %.*g %hd %hd ", ROOM_DIGITS, inst[i].x0, ROOM_DIGITS, inst[i].y0, inst[i].rot, inst[i].flip);
+#else
   fprintf(fd, " %.16g %.16g %hd %hd ",inst[i].x0, inst[i].y0, inst[i].rot, inst[i].flip );
+#endif
   save_ascii_string(inst[i].prop_ptr,fd, 1);
   if(ptr >= 0 && embedded_saved && !embedded_saved[ptr] && inst[i].embed) {
     embedded_saved[ptr] = 1;
@@ -3127,8 +3158,13 @@ static void save_wire(FILE *fd, int select_only)
  for(i=0;i<xctx->wires; ++i)
  {
    if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+  fprintf(fd, "N %.*g %.*g %.*g %.*g ", ROOM_DIGITS, ptr[i].x1, ROOM_DIGITS, ptr[i].y1,
+     ROOM_DIGITS, ptr[i].x2, ROOM_DIGITS, ptr[i].y2);
+#else
   fprintf(fd, "N %.16g %.16g %.16g %.16g ",ptr[i].x1, ptr[i].y1, ptr[i].x2,
      ptr[i].y2);
+#endif
   save_ascii_string(ptr[i].prop_ptr,fd, 1);
  }
 }
@@ -3143,9 +3179,14 @@ static void save_text(FILE *fd, int select_only)
    if (select_only && ptr[i].sel != SELECTED) continue;
   fprintf(fd, "T ");
   save_ascii_string(ptr[i].txt_ptr,fd, 0);
+#ifdef XSCHEM_HAS_ROOM
+  fprintf(fd, " %.*g %.*g %hd %hd %.*g %.*g ", ROOM_DIGITS, ptr[i].x0, ROOM_DIGITS, ptr[i].y0,
+   ptr[i].rot, ptr[i].flip, ROOM_DIGITS, ptr[i].xscale, ROOM_DIGITS, ptr[i].yscale);
+#else
   fprintf(fd, " %.16g %.16g %hd %hd %.16g %.16g ",
    ptr[i].x0, ptr[i].y0, ptr[i].rot, ptr[i].flip, ptr[i].xscale,
     ptr[i].yscale);
+#endif
   save_ascii_string(ptr[i].prop_ptr,fd, 1);
  }
 }
@@ -3162,7 +3203,11 @@ static void save_polygon(FILE *fd, int select_only)
        if (select_only && ptr[i].sel != SELECTED) continue;
       fprintf(fd, "P %d %d ", c,ptr[i].points);
       for(j=0;j<ptr[i].points; ++j) {
+#ifdef XSCHEM_HAS_ROOM
+        fprintf(fd, "%.*g %.*g ", ROOM_DIGITS, ptr[i].x[j], ROOM_DIGITS, ptr[i].y[j]);
+#else
         fprintf(fd, "%.16g %.16g ", ptr[i].x[j], ptr[i].y[j]);
+#endif
       }
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
@@ -3179,8 +3224,13 @@ static void save_arc(FILE *fd, int select_only)
      for(i=0;i<xctx->arcs[c]; ++i)
      {
        if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+      fprintf(fd, "A %d %.*g %.*g %.*g %.*g %.*g ", c, ROOM_DIGITS, ptr[i].x, ROOM_DIGITS, ptr[i].y,
+       ROOM_DIGITS, ptr[i].r, ROOM_DIGITS, ptr[i].a, ROOM_DIGITS, ptr[i].b);
+#else
       fprintf(fd, "A %d %.16g %.16g %.16g %.16g %.16g ", c,ptr[i].x, ptr[i].y,ptr[i].r,
        ptr[i].a, ptr[i].b);
+#endif
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
     }
@@ -3196,8 +3246,13 @@ static void save_box(FILE *fd, int select_only)
      for(i=0;i<xctx->rects[c]; ++i)
      {
        if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+      fprintf(fd, "B %d %.*g %.*g %.*g %.*g ", c, ROOM_DIGITS, ptr[i].x1, ROOM_DIGITS, ptr[i].y1,
+       ROOM_DIGITS, ptr[i].x2, ROOM_DIGITS, ptr[i].y2);
+#else
       fprintf(fd, "B %d %.16g %.16g %.16g %.16g ", c,ptr[i].x1, ptr[i].y1,ptr[i].x2,
        ptr[i].y2);
+#endif
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
     }
@@ -3213,12 +3268,21 @@ static void save_line(FILE *fd, int select_only)
      for(i=0;i<xctx->lines[c]; ++i)
      {
        if (select_only && ptr[i].sel != SELECTED) continue;
+#ifdef XSCHEM_HAS_ROOM
+      fprintf(fd, "L %d %.*g %.*g %.*g %.*g ", c, ROOM_DIGITS, ptr[i].x1, ROOM_DIGITS, ptr[i].y1,
+       ROOM_DIGITS, ptr[i].x2, ROOM_DIGITS, ptr[i].y2);
+#else
       fprintf(fd, "L %d %.16g %.16g %.16g %.16g ", c,ptr[i].x1, ptr[i].y1,ptr[i].x2,
        ptr[i].y2 );
+#endif
       save_ascii_string(ptr[i].prop_ptr,fd, 1);
      }
     }
 }
+
+#ifdef XSCHEM_HAS_ROOM
+#include "room_direct.inc"
+#endif
 
 static void write_xschem_file(FILE *fd)
 {
@@ -3226,15 +3290,27 @@ static void write_xschem_file(FILE *fd)
   char *tmpstring = NULL;
   size_t tmpstring_size;
   char *header_ptr = xctx->header_text ? xctx->header_text : "";
+#ifdef XSCHEM_HAS_ROOM
+  const char *tool_version = room_preserve_versions ? get_tok_value(xctx->version_string, "version", 0) : XSCHEM_VERSION;
+  const char *file_version = room_preserve_versions ? xctx->file_version : XSCHEM_FILE_VERSION;
+#endif
   dbg(1, ("write_xschem_file(): %s\n", xctx->current_name));
   tmpstring_size = strlen(header_ptr) + 100;
   tmpstring = my_malloc(_ALLOC_ID_, tmpstring_size);
   if(xctx->header_text && xctx->header_text[0]) {
     my_snprintf(tmpstring, tmpstring_size, "xschem version=%s file_version=%s\n%s",
+#ifdef XSCHEM_HAS_ROOM
+        tool_version, file_version, header_ptr);
+#else
         XSCHEM_VERSION, XSCHEM_FILE_VERSION, header_ptr);
+#endif
   } else {
     my_snprintf(tmpstring, tmpstring_size, "xschem version=%s file_version=%s",
+#ifdef XSCHEM_HAS_ROOM
+        tool_version, file_version);
+#else
         XSCHEM_VERSION, XSCHEM_FILE_VERSION);
+#endif
   }
   fprintf(fd, "v ");
   save_ascii_string(tmpstring, fd, 1);
@@ -3303,6 +3379,9 @@ static void load_text(FILE *fd)
   xctx->text[i].sel=0;
   load_ascii_string(&xctx->text[i].prop_ptr,fd);
   set_text_flags(&xctx->text[i]);
+#ifdef XSCHEM_HAS_ROOM
+  xctx->text[i].room_id = room_new_id();
+#endif
   xctx->texts++;
 }
 
@@ -3329,6 +3408,9 @@ static void load_wire(FILE *fd)
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
     set_wire_flags(&ptr[i]);
     ptr[i].node = NULL;
+#ifdef XSCHEM_HAS_ROOM
+    xctx->wire[i].room_id = room_new_id();
+#endif
     xctx->wires++;
 }
 
@@ -3376,6 +3458,9 @@ static void load_inst(int k, FILE *fd)
       set_inst_flags(&xctx->inst[i]);
       dbg(2, ("load_inst(): n=%d name=%s prop=%s\n", i, xctx->inst[i].name? xctx->inst[i].name:"<NULL>",
                xctx->inst[i].prop_ptr? xctx->inst[i].prop_ptr:"<NULL>"));
+#ifdef XSCHEM_HAS_ROOM
+      xctx->inst[i].room_id = room_new_id();
+#endif
       xctx->instances++;
     }
     my_free(_ALLOC_ID_, &prop_ptr);
@@ -3437,6 +3522,9 @@ static void load_polygon(FILE *fd)
       ptr[i].dash = 0;
     }
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+#ifdef XSCHEM_HAS_ROOM
+    xctx->poly[c][i].room_id = room_new_id();
+#endif
     xctx->polygons[c]++;
 }
 
@@ -3481,6 +3569,9 @@ static void load_arc(FILE *fd)
       ptr[i].dash = 0;
     }
     ptr[i].bus = get_attr_val(get_tok_value(ptr[i].prop_ptr, "bus", 0));
+#ifdef XSCHEM_HAS_ROOM
+    xctx->arc[c][i].room_id = room_new_id();
+#endif
     xctx->arcs[c]++;
 }
 
@@ -3543,6 +3634,9 @@ static void load_box(FILE *fd)
     }
 
     set_rect_flags(&xctx->rect[c][i]); /* set cached .flags bitmask from on attributes */
+#ifdef XSCHEM_HAS_ROOM
+    xctx->rect[c][i].room_id = room_new_id();
+#endif
     xctx->rects[c]++;
 }
 
@@ -3579,6 +3673,9 @@ static void load_line(FILE *fd)
     } else {
       ptr[i].dash = 0;
     }
+#ifdef XSCHEM_HAS_ROOM
+    xctx->line[c][i].room_id = room_new_id();
+#endif
     xctx->lines[c]++;
 }
 
@@ -3931,6 +4028,10 @@ int save_schematic(const char *schname, int fast) /* 20171020 added return value
   char msg[PATH_MAX + 100];
 
   if(!schname || !strcmp(schname, "")) return 0;
+#ifdef XSCHEM_HAS_ROOM
+  if(xctx->room_document || is_room_document(schname)) return room_save(schname, fast);
+#endif
+
 
   dbg(1, ("save_schematic(): currsch=%d schname=%s\n",xctx->currsch, schname));
   dbg(1, ("save_schematic(): sch[currsch]=%s\n", xctx->sch[xctx->currsch] ? xctx->sch[xctx->currsch] : "<NULL>"));
@@ -4053,6 +4154,24 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
   struct stat buf;
   int ret = 1; /* success */
 
+#ifdef XSCHEM_HAS_ROOM
+  rx_document *room = NULL;
+  if(is_room_document(fname)) {
+    room = room_prepare(fname);
+    if(!room) {
+      /* Nothing loaded yet (start-up): an empty untitled schematic, as when started without a file.
+       * Otherwise the current document stays. room_prepare reported the error. */
+      if(!xctx->sch[xctx->currsch]) {
+        clear_drawing();
+        set_unique_sch_name(xctx, "untitled.sch");
+        if(!(reset_undo & 2)) set_modify(0);
+      }
+      return 0;
+    }
+    if(reset_undo & 1) { xctx->currsch = 0; remove_symbols(); }
+  }
+#endif
+
   xctx->prep_hi_structs=0;
   xctx->prep_net_structs=0;
   xctx->prep_hash_inst=0;
@@ -4128,6 +4247,10 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
         xctx->time_last_modify = -1; /* file does not exist, set mtime to -1 (undefined)*/
       }
     } else {xctx->time_last_modify = -1;} /* undefined */
+#ifdef XSCHEM_HAS_ROOM
+    if(room) fd = NULL;
+    else
+#endif
     if(generator) {
       char *cmd;
       cmd = get_generator_command(ffname);
@@ -4137,7 +4260,11 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
       } else fd = NULL;
     }
     else fd=my_fopen(name,fopen_read_mode);
+#ifdef XSCHEM_HAS_ROOM
+    if( fd == NULL && !room) {
+#else
     if( fd == NULL) {
+#endif
       size_t len;
       ret = 0;
       if(alert) {
@@ -4159,15 +4286,34 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
     } else {
       clear_drawing();
       dbg(1, ("load_schematic(): reading file: %s\n", name));
+#ifdef XSCHEM_HAS_ROOM
+      if(room) {
+        rx_error *error = NULL;
+        if(!rx_read(room, room_string(""), room_install_record, NULL, &error)) {
+          rx_close(room); return room_failure(error, "ROOM installation failed");
+        }
+        int_hash_free(&xctx->floater_inst_table);
+      } else
+#endif
+#ifdef XSCHEM_HAS_ROOM
+      {
+#endif
       read_xschem_file(fd);
       if(generator) pclose(fd);
       else fclose(fd); /* 20150326 moved before load symbols */
+#ifdef XSCHEM_HAS_ROOM
+      }
+#endif
       if(!(reset_undo & 2)) set_modify(0);
       dbg(2, ("load_schematic(): loaded file:wire=%d inst=%d\n",xctx->wires , xctx->instances));
       if(load_symbols) link_symbols_to_instances(-1);
       if(!(reset_undo & 16)) {
         tclvareval("is_xschem_file {", xctx->sch[xctx->currsch], "}", NULL);
+#ifdef XSCHEM_HAS_ROOM
+        if(!strcmp(tclresult(), "SYMBOL") || (xctx->instances == 0 && !room)) {
+#else
         if(!strcmp(tclresult(), "SYMBOL") || xctx->instances == 0) {
+#endif
           if(xctx->netlist_type != CAD_SYMBOL_ATTRS) xctx->save_netlist_type = xctx->netlist_type;
           xctx->netlist_type = CAD_SYMBOL_ATTRS;
           set_tcl_netlist_type(xctx);
@@ -4189,6 +4335,19 @@ int load_schematic(int load_symbols, const char *fname, int reset_undo, int aler
     set_unique_sch_name(xctx, (xctx->netlist_type == CAD_SYMBOL_ATTRS) ? "untitled.sym" : "untitled.sch");
     if(!(reset_undo & 2)) set_modify(0);
   }
+#ifdef XSCHEM_HAS_ROOM
+  rx_close(xctx->room_document);
+  xctx->room_document = room;
+  xctx->room_ids_lost = 0;
+  {
+    static unsigned long sessions;
+    xctx->room_session = room ? ++sessions : 0;
+  }
+  my_free(_ALLOC_ID_, &xctx->room_path);
+  if(room) my_strdup2(_ALLOC_ID_, &xctx->room_path, xctx->sch[xctx->currsch]);
+  /* A failure is reported here; a later save then refuses. */
+  if(room) room_send_pins(0);
+#endif
   check_collapsing_objects();
   if(!(reset_undo & 8) && tclgetboolvar("autotrim_wires")) trim_wires();
   update_conn_cues(WIRELAYER, 0, 0);
@@ -4237,7 +4396,7 @@ static void write_current_schematic_to_fp(FILE *fd)
   write_xschem_file(fd);
 }
 
-/* Load schematic/symbol records from memory (ROOM native bridge). */
+/* Load legacy schematic/symbol text records from memory. */
 int load_schematic_from_buffer(const char *data, size_t len, const char *logical_name,
                                int load_symbols, int reset_undo)
 {
@@ -4246,6 +4405,9 @@ int load_schematic_from_buffer(const char *data, size_t len, const char *logical
   int ret = 1;
 
   if(!xctx) return 0;
+#ifdef XSCHEM_HAS_ROOM
+  if(xctx->room_document) return room_failure(NULL, "Text-buffer replacement of a ROOM document is unsupported");
+#endif
   xctx->prep_hi_structs=0;
   xctx->prep_net_structs=0;
   xctx->prep_hash_inst=0;
@@ -4355,6 +4517,10 @@ void delete_undo(void)
     for(i=0; i<MAX_UNDO; ++i) {
       my_snprintf(diff_name, S(diff_name), "%s/undo%d",xctx->undo_dirname, i);
       xunlink(diff_name);
+#ifdef XSCHEM_HAS_ROOM
+      my_snprintf(diff_name, S(diff_name), "%s/undo%d.room_ids",xctx->undo_dirname, i);
+      if(!access(diff_name, F_OK)) xunlink(diff_name);
+#endif
     }
     rmdir(xctx->undo_dirname);
   }
@@ -4544,8 +4710,17 @@ void push_undo(int what)
 
   my_snprintf(diff_name, S(diff_name), "%s/undo%d", xctx->undo_dirname, undo_index);
   if((fd = open_write_undo_file(diff_name, &pid))) {
+#ifdef XSCHEM_HAS_ROOM
+    room_preserve_versions = xctx->room_document != NULL;
+#endif
     write_xschem_file(fd);
+#ifdef XSCHEM_HAS_ROOM
+    room_preserve_versions = 0;
+#endif
     close_undo_file(fd, pid);
+#ifdef XSCHEM_HAS_ROOM
+    if(xctx->room_document) room_store_undo_ids(undo_index);
+#endif
   }
 
   if(what == 1 || what == 0) xctx->head_undo_ptr = xctx->cur_undo_ptr + 1;
@@ -4635,6 +4810,9 @@ void pop_undo(int redo, int set_modify_status)
     unselect_all(1);
     read_xschem_file(fd);
     close_undo_file(fd, pid);
+#ifdef XSCHEM_HAS_ROOM
+    if(xctx->room_document) room_restore_undo_ids(undo_index);
+#endif
   } else {
     return; /* undo data not found: do nothing */
   }
@@ -6235,6 +6413,9 @@ void save_selection(int what)
    }
  }
  fclose(fd);
+#ifdef XSCHEM_HAS_ROOM
+ if(what == 2) room_store_clipboard_ids();
+#endif
 
 }
 

@@ -168,6 +168,9 @@ void store_arc(int pos, double x, double y, double r, double a, double b,
   } else
     xctx->arc[rectc][n].dash = 0;
   xctx->arc[rectc][n].bus = get_attr_val(get_tok_value(xctx->arc[rectc][n].prop_ptr,"bus",0));
+#ifdef XSCHEM_HAS_ROOM
+  xctx->arc[rectc][n].room_id = room_new_id();
+#endif
   xctx->arcs[rectc]++;
 }
 
@@ -220,6 +223,9 @@ void store_poly(int pos, double *x, double *y, int points, unsigned int rectc,
   }
   xctx->poly[rectc][n].bus = get_attr_val(get_tok_value(xctx->poly[rectc][n].prop_ptr,"bus",0));
 
+#ifdef XSCHEM_HAS_ROOM
+  xctx->poly[rectc][n].room_id = room_new_id();
+#endif
   xctx->polygons[rectc]++;
 }
 
@@ -260,6 +266,9 @@ int storeobject(int pos, double x1,double y1,double x2,double y2,
        xctx->line[rectc][n].dash = (char) (d >= 0 ? d : 0);
      } else
        xctx->line[rectc][n].dash = 0;
+#ifdef XSCHEM_HAS_ROOM
+     xctx->line[rectc][n].room_id = room_new_id();
+#endif
      xctx->lines[rectc]++;
      modified = 1;
     }
@@ -321,6 +330,9 @@ int storeobject(int pos, double x1,double y1,double x2,double y2,
         xRect *r = &xctx->rect[GRIDLAYER][n];
         draw_image(0, r, &r->x1, &r->y1, &r->x2, &r->y2, 0, 0);
      }
+#ifdef XSCHEM_HAS_ROOM
+     xctx->rect[rectc][n].room_id = room_new_id();
+#endif
      xctx->rects[rectc]++;
      modified = 1;
     }
@@ -353,6 +365,9 @@ int storeobject(int pos, double x1,double y1,double x2,double y2,
      xctx->wire[n].sel=sel;
      set_wire_flags(&xctx->wire[n]);
      if(sel == SELECTED) set_first_sel(WIRE, n, 0);
+#ifdef XSCHEM_HAS_ROOM
+     xctx->wire[n].room_id = room_new_id();
+#endif
      xctx->wires++;
      modified = 1;
     }

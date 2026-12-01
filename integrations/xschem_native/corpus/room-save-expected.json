@@ -1,0 +1,2858 @@
+{
+  "cases": {
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_a21o_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_a21o_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_a21oi_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_a21oi_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_a221oi_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_a22oi_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and2_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and3_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and3_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and4_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_and4_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_antennanp.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_16.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_4.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_8.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_decap_4.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_decap_8.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbp_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbp_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbpq_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dfrbpq_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dlhq_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dlhr_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dlhrq_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dllr_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dllrq_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dlygate4sd1_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dlygate4sd2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_dlygate4sd3_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_ebufn_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_ebufn_4.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_ebufn_8.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_einvn_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_einvn_4.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_einvn_8.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_fill_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_fill_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_fill_4.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_fill_8.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_16.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_4.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_8.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_lgcp_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_mux2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_mux2_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_mux4_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand2_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand2b_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand2b_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand3_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand3b_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nand4_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor2_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor2b_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor2b_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor3_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor3_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor4_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_nor4_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_o21ai_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or2_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or3_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or3_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or4_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_or4_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_sdfbbp_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_sdfrbp_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_sdfrbp_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_sdfrbpq_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_sdfrbpq_2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_sighold.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_slgcp_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_tiehi.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_tielo.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_xnor2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_xor2_1.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_test_stdcells/IHP130_stdcells.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_test_stdcells/digitest.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_test_stdcells/tran_inv.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -160 -630 640 -230 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/IHP_testcases.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/ac_cap_cmomf.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/ac_cap_cmomi.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/ac_hbt_13g2.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 140 -850 940 -450 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/ac_lv_nmosrf.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 360 -410 1160 -10 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/ac_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/ac_svaricap_test.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 257.5 295 1057.5 695 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_diode_op.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -510 -700 290 -300 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_diode_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -510 -670 290 -270 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_esd_diodes.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1130 -1380 1930 -980 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_esd_nmos_cl.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1020 -1280 1820 -880 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_hbt_13g2.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -60 -530 740 -130 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_hbt_13g2_5t.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_hbt_13g2l_5t.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_hbt_13g2v_5t.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_hv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -490 950 -90 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_hv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -510 950 -110 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_isolbox.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -110 -410 690 -10 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_logic_not.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 350 -260 1150 140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_lv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 510 -650 1070 -350 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_lv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -510 950 -110 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_mos_cs_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 250 -620 1050 -220 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_mos_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -520 950 -120 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_ntap1.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 270 -270 1070 130 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_pnpMPA.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_ptap1.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 100 -460 900 -60 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_res_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -130 -610 670 -210 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/dc_schottky.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 410 -590 1210 -190 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/inv_mc_tb.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/inv_sweep_tb.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/iso_dc_hv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 660 -590 1220 -290 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/iso_dc_lv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 660 -590 1220 -290 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/iso_dc_res.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 660 -690 1460 -290 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/isolbox_sweep_tb.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_hbt_13g2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_hbt_13g2_ac.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_hv_nmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_hv_pmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_lv_nmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_lv_pmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_mim_cap_ac.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/mc_res_op.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/sp_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 950 -1130 1750 -730 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/sp_parasitic_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 950 -1130 1750 -730 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/sp_rfmim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1800 -1130 2600 -730 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/sp_svaricap_test.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_bondpad.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 500 -670 1300 -270 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_cap_cmomf.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_cap_cmomi.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_logic_nand.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 500 -1080 1300 -680 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_logic_not.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -160 -630 640 -230 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 30 -920 830 -520 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_moscap_n.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2100 650 2860 1170 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_moscap_p.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1990 780 2790 1180 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/tran_svaricap_test.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 472.5 50 1272.5 450 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/IHP_testcases.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/ac_hbt_13g2.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 140 -850 940 -450 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/ac_lv_nmosrf.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 360 -410 1160 -10 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/ac_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/ac_rfmim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -910 1330 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/cap_test_sparam.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -290 -610 510 -210 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_diode_op.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -510 -700 290 -300 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_diode_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -510 -670 290 -270 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_esd_diodes.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1560 -1280 2360 -880 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_esd_nmos_cl.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1620 -1290 2420 -890 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_hbt_13g2.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -350 -250 450 150 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_hv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -490 950 -90 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_hv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -510 950 -110 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_isolbox.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 470 -540 1270 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_logic_not.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 350 -260 1150 140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_lv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -320 1260 80 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_lv_nmos_xyce.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 520 -280 1320 120 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_lv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -300 -570 500 -170 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_mos_cs_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 250 -620 1050 -220 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_mos_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -520 950 -120 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_ntap1.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 270 -270 1070 130 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_pnpMPA.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_ptap1.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 100 -460 900 -60 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_res_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -290 -610 510 -210 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/dc_schottky.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 510 -550 1310 -150 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_hbt_13g2.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_hbt_13g2_ac.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_hv_nmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_hv_pmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_lv_nmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_lv_pmos_cs_loop.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_mim_cap_ac.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/mc_res_op.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/npn13G2_5t_coupling_err.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/sp_four_port.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/sp_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 30 -920 830 -520 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/sp_parasitic_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 950 -1130 1750 -730 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/sp_rfmim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1800 -1130 2600 -730 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/sp_singleport.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/sp_three_port.sch": {
+      "status": "saved"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/tran_bondpad.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 500 -670 1300 -270 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/tran_logic_nand.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 500 -1080 1300 -680 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/tran_logic_not.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 620 -580 1420 -180 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/tran_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 30 -920 830 -520 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/tran_moscap_n.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2260 540 2940 970 {flags=graph",
+      "status": "open_refused"
+    },
+    "PDK/ihp-sg13g2/libs.tech/xschem/sg13g2_tests_xyce/tran_moscap_p.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2260 540 2940 970 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_0_foundations/PEX_Demo/invert_test.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 710 -550 1510 -150 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_0_foundations/inverter/inverter.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_0_foundations/inverter/inverter_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 710 -550 1510 -150 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_0_foundations/lvs_tester/schematic/lvs_tester.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_1_OTA/gmid_example/schematic/two_stage_OTA.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_1_OTA/gmid_example/testbenches/ota_testbench.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 680 -1295 1480 -895 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_1_OTA/gmid_example/testbenches/ota_testbench_mc_mis.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_1_OTA/schematic/two_stage_OTA.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_1_OTA/testbenches/ota_testbench.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1525 -875 2325 -475 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_1_OTA/testbenches/ota_testbench_mc_mis.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/bandgap_MC.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/bandgap_reference.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1345.3515625 -804.21875 2145.3515625 -404.21875 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/bandgap_reference_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1345.3515625 -1214.21875 2145.3515625 -814.21875 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/verilog/veriloga_tbs/tb_diff_amp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 840 -500 1640 -100 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_3_layout/BGR_layout/final_bandgapreference/schematic_mod/full_bandgap.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/full_OTA/schematic_mod/two_stage_OTA_layout.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/input_pair/schematic_mod/input_common_centroid.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/input_stage/schematic_mod/input_stage.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/output_stage/schematic_mod/output_stage.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_1_bandgap_reference/part_3_layout/startup_circuit/schematic_mod/startup_circuit.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_1_comparator/schematic/dynamic_comparator.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_1_comparator/testbench/comparator_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 850 -395 1650 5 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_1_comparator/testbench/offset_MC_analysis.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/T_gate/schematic/T_gate.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/T_gate/testbench/T_gate_switch_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1590 -750 2390 -350 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/algorithm/xschem/sar_logic_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2390 -860 3190 -470 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/bootstrap_switch/schematic/bootstrap_switch.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/bootstrap_switch/schematic/inverter.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/bootstrap_switch/testbench/bootstrap_switch_tbs.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 620 -460 1420 -60 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/nand_gate/schematic/nand_gate.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/nand_gate/testbench/nand_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1715 440 2515 840 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_3_array_components/C-DAC/C-DAC.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_3_array_components/switch_array/switch_array.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_4_SAR_ADC/SAR_ADC_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2015 -1430 2815 -1030 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_4_SAR_ADC/sar_adc_tutorial.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 3485 -530 4285 -130 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/layout/misc/input_pair/schematic_mod/input_pair_cm.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/layout/misc/load/schematic_mod/load.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/layout/schematic/DIFF_COMPARATOR.sch": {
+      "status": "saved"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/xschem_post_layout/testbench/comparator_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 850 -395 1650 5 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/xschem_post_layout/testbench/offset_MC_analysis.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-academy/utils/PEX_Demo/inverter.sch": {
+      "status": "saved"
+    },
+    "analog-academy/utils/PEX_Demo/inverter_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 710 -550 1510 -150 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/utils/PEX_Demo/xschem/inverter_tb_pex.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 710 -550 1510 -150 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/utils/gmid_demonstration/testbench/ota_testbench.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 650 -935 1450 -535 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-academy/utils/gmid_demonstration/testbench/schematic.sch": {
+      "status": "saved"
+    },
+    "analog-course/cace/templates/ota-5t-ac.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/cace/templates/ota-5t-noise.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/cace/templates/ota-5t-tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/cace/templates/ota-improved-ac.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/cace/templates/ota-improved-noise.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/cace/templates/ota-improved-tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/bandgap_banba.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/bandgap_banba_res-13k.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/bandgap_banba_res-40k.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/bandgap_banba_tb.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/bandgap_simple.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/bandgap_simple_res-10k.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/bandgap_simple_res-37k5.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/bandgap_simple_res-6k.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/current_mirror.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/current_mirror_improved.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/current_mirror_variations.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/dc_hv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -940 1260 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/dc_hv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -940 1260 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/dc_lv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -940 1260 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/dc_lv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -940 1260 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/measurement_amplifier.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 960 -710 1840 -270 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/mosfet_diode_impedance.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/mosfet_diode_loopgain.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/mosfet_diode_noise.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/mosfet_diode_settling.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 860 -420 1700 -120 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/mosfet_diode_sizing.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/noisetest_sg13cmos5l_lv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 860 -660 1320 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-5t.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/ota-5t_tb-ac.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-5t_tb-loopgain.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-5t_tb-noise.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-5t_tb-tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-diff.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/ota-diff_tb-acol.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-improved.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/ota-improved_tb-ac.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-improved_tb-loopgain.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-improved_tb-noise.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/ota-improved_tb-tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/techsweep_sg13cmos5l_hv_nmos.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/techsweep_sg13cmos5l_hv_pmos.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/techsweep_sg13cmos5l_lv_nmos.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/techsweep_sg13cmos5l_lv_pmos.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_dc_Ileak.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1520 -1280 2320 -880 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_dc_Ron.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1560 -800 2360 -400 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_op.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_tran.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1520 -940 2320 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "analog-course/xschem/transmission_gate/transmission_gate_w_dummy.sch": {
+      "status": "saved"
+    },
+    "analog-course/xschem/transmission_gate/transmission_gate_wo_dummy.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/bandgap_amp.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/bandgap_core.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-bandgap/design/bandgap_startup.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/bandgap_top.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-bandgap/design/bandgap_trim.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/sg13cmos5l/bandgap_amp.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/sg13cmos5l/bandgap_core.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/sg13cmos5l/bandgap_startup.sch": {
+      "status": "saved"
+    },
+    "ihp-bandgap/design/sg13cmos5l/bandgap_top.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_full_base.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_full_base_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_full_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_nmos_base.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_nmos_base_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_base.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_base_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_pad.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_pad_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/inp.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/inp_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/nmos_200.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/nmos_200_2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/npn_60.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/npn_60_2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/pad_diode.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/pad_diode_7.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/vbias.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/vbias_inp.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/vbias_inp_lvs.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_all_pad.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_full_base.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_full_pad.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_nmos_base.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_nmos_pad.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_npn_base.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_npn_pad.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_npn.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 210 -1240 1010 -840 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_npn_pad.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 210 -1240 1010 -840 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_rfmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 210 -1240 1010 -840 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_rfmos_pad.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 210 -1240 1010 -840 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/Mixer5GHz/design_data/xschem/Mixer5GHz.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_1_OTA/testbenches/ota_testbench.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1525 -875 2325 -475 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_1_OTA/testbenches/ota_testbench_mc_mis.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_1_OTA/two_stage_OTA.sch": {
+      "status": "saved"
+    },
+    "ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_2_full_bgr/bandgap_MC.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_2_full_bgr/bandgap_reference.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1345.3515625 -804.21875 2145.3515625 -404.21875 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_2_full_bgr/bandgap_reference_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1345.3515625 -1214.21875 2145.3515625 -814.21875 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_BiAS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_no_mim.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_test_xyce.sch": {
+      "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_test_xyce_no_mim.sch": {
+      "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/OTA33_BiAS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/OTA3C.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/SHUNT_3V1.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/11STG_VCO.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/11STG_VCO_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1400 -300 2200 100 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/BIAS_GEN.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/BIAS_GEN_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 245 -279 1045 121 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -160.5 -453.5 639.5 -53.5 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/INV.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/LOOP_FILTER.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PFD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PFD_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1060 20 1860 420 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PLL_3BIT_DIV_PEX_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -220 -470 580 -70 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/VCO_INV.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/60_GHZ_MPA/design_data/lvs/60_ghz_mpa.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test2.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test2_x30.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1127.5 320 1927.5 720 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test3.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test4.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test5.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test6.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test7.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test7tran.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 317.5 730 1117.5 1130 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/tran_svaricap_test.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 472.5 50 1272.5 450 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/HIGH_SPEED_UFSD_TIA/design_data/xschem/HIGH_SPEED_UFSD_TIAHIGH_SPEED_UFSD_TIA.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/OTALED/design_data/xschem/FMD_QNC_foldedcascode.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/UpConverter_5GHz/design_data/xschem/FMD_QNC_UpConverter_5GHz.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/ledamp_ph70/design_data/xschem/FMD_QNC_ota_decoup.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/ledamp_ph70/design_data/xschem/tb_FMD_QNC_ota_decoup_ac.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/BALUN_MULT_10GSE_50GD_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/IFAMP_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/MIXER_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/MULT_50GD_150GD_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/RFAMP_150GD_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/RFAMP_50GD_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/RXAMP_150GD_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/TRX_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/TXAMP_150GD_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/WILKINSON_LVS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/lvs/mWATTBAT_LVS.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/BALUN_MULT_10GSE_50GD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/BALUN_MULT_10GSE_50GD_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 800 -480 1600 -80 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/IFAMP.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/IFAMP_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 820 -660 1140 -460 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/MIXER+IFAMP_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 640 -810 1440 -410 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/MIXER.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/MIXER_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 680 -480 1480 -80 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/MULT_50GD_150GD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/MULT_50GD_150GD_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 800 -480 1600 -80 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_150GD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_150GD_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 800 -480 1600 -80 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_150GD_TBNOISE.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1600 -480 2400 -80 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_50GD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_50GD_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2400 -880 3200 -480 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/RXAMP_150GD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/TRX.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/TX+LO_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2500 -770 3300 -370 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/TXAMP_150GD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/WILKINSON.sch": {
+      "status": "saved"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/WILKINSON_TB.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 830 -460 1630 -60 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-july2025/mWATTBAT/design_data/xschem/mWATTBAT.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/LDO.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/LDO_without_cc.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/OTA.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/pass_transistor_test_v2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv_notsep.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv_sep.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv_v2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/AnalogLDO_exampleDesign/design_data/xschem/OTA/ihp_ota_v3.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/OPEN_TEST.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos128.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos16.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos32.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos4.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos64.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos8.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos128.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos16.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos32.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos4.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos64.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos8.sch": {
+      "status": "saved"
+    },
+    "ihp-to-may2024/ts_pr_May2024/design_data/xschem/top_sim.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 430 -710 1230 -310 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/BUFFHV/BUFFHV_vto1p1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/BUFFHV/tb_BUFFHV_vto1p1.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/DCDCBuck/DCDCBuck_vto1p1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/DCDCBuck/tb_DCDCBuck_vto1p1.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -45 -630 755 -230 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/GD/GD_vto1p1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/GD/GD_vto2p1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/GD/tb_GD_vto1v1.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_BiAS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_no_mim.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_test_xyce.sch": {
+      "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_test_xyce_no_mim.sch": {
+      "diagnostic": "error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/cdl/test_circ_complett_NOio_07.sch": {
+      "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/cdl/test_circ_complett_io_06.sch": {
+      "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/cdl/test_only_io.sch": {
+      "diagnostic": "error: Instance x6 (symbol tcleval([xschem get current_dirname]/io_ana.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/BG06_mc_print_raw.sch": {
+      "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/BG12_print_raw.sch": {
+      "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/BG16_rppd_raw.sch": {
+      "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/BG18_rppd_io.sch": {
+      "diagnostic": "error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/OTA33.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/OTA33_BiAS.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/OTA3C.sch": {
+      "diagnostic": "error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/dc_pnpMPA.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/dc_pnpMPA_print_raw.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -280 -540 520 -140 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/regulator_50mA_io.sch": {
+      "diagnostic": "error: Instance x2 (symbol tcleval([xschem get current_dirname]/io_pwr.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/BG/design_data/xschem/simulations/regulator_50mA_io_02.sch": {
+      "diagnostic": "error: Instance x2 (symbol tcleval([xschem get current_dirname]/io_pwr.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer_mixed_decoder_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 -530 -1780 270 -1380 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer_mixed_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 440 -1560 1240 -1160 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 440 -290 1240 110 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/transmission_gate.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/dc_lv_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 240 -350 1040 50 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/dc_lv_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 150 -510 950 -110 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 930 -660 1730 -260 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Bandwidth.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 920 -650 1720 -250 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Cinject.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 930 -650 1730 -250 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Ileak.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1780 -230 2580 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Ileak_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1270 -130 2070 270 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Iload.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1780 -230 2580 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Iload_neg.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 870 -700 1670 -300 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Iload_pos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 590 -710 1390 -310 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Off-Isolation.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 920 -650 1720 -250 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_On-Off-time.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 930 -650 1730 -250 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_PSRR.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 930 -230 1730 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_RON.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1780 -230 2580 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_RON_temp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1780 -230 2580 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_disto.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 930 -230 1730 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_noise.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-nov2024/CryoChip/design_data/xschem/CryoChip.sch": {
+      "status": "saved"
+    },
+    "ihp-to-nov2024/Differntial_Amp/design_data/xschem/ota.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/FLDO/design_data/cace/templates/biasgen_tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/cace/templates/ldo_1v2_op.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/cace/templates/ldo_1v2_tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/cace/templates/ldo_binary_op.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/cace/templates/shifter_tran.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/biasgen.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/biasgen_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 970 -1110 1770 -710 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/biasgen_tb_dc.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 130 -1110 930 -710 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/ldo_1v2.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/ldo_1v2_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1020 -1120 1820 -720 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/ldo_1v2_tb_psrr.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -470 1260 -70 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/ldo_binary.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/ldo_ota.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/reshigh_chain.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/resistors-binary.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1520 -1140 2320 -1030 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/resistors.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1520 -1140 2320 -1030 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/shifter.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/shifter_down_invert.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/shifter_down_invert_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 930 -700 1730 -300 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/FLDO/design_data/xschem/shifter_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 210 -50 1010 350 {flags=graph",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/buffer_inter.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/inverter_pseudo.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/phaseDetector.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/track_hold.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/IOPadAnalog_tb_overcurrent.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/IOPadAnalog_tb_tran_overvoltage.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/sg13g2_IOPadAnalog_tb_leakage.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/sg13g2_IOPadAnalog_tb_tran_HBD.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/clamps_guard_layer_x1.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/clamps_guard_layer_x2.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/clamps_guard_layer_x2_what.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/guard_vss_first_stage_esd.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/secondary_protection_low_vt_guard_layer.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/guard_vss_first_stage_esd.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/pad_guard_to_vdd_first_stage_esd_sense.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/pad_guard_to_vss_first_stage_esd_sense.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/secondary_protection_guard_layer_sense.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/DCP_DCN_diodes.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/DCP_DCN_diodes_tb.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/clamps_tb.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/secondary_protection.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/secondary_protection_tb.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l0u45_guarded/hv_nmos_w0u3_l0u45_guarded.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l10u0_guarded/hv_nmos_w0u3_l10u0_guarded.sch": {
+      "status": "saved"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l10u0_guarded/hv_nmos_w0u3_l10u0_guarded_tb_leakage_drain_to_source.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l10u0_guarded/hv_nmos_w0u3_l10u0_guarded_tb_leakage_gate.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/lv_nmos_w0u15_l0u13_guarded/lv_nmos_w0u15_l0u13_guarded.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/01_IdeaDesign/opamp_cascode.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/03_Layout/opamp_cascode.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_bandwidth.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_bandwidth_mc.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_cmrr.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_noise.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_ochoa.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_ochoa_mc.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_openloop.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_psrr.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_dc_max_gain.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_dc_max_gain_mc.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_op_point.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_op_power.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/06_ParasiticsSim/opamp_cascode_op_vos.sch": {
+      "status": "saved"
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_bandwidth.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_bandwidth_mc.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_cmrr.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_noise.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_ochoa.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_ochoa_mc.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_openloop.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_ac_psrr.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_dc_max_gain.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_dc_max_gain_mc.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_op_point.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_op_power.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-opamp/0X_SimDefs/opamp_cascode_op_vos.sch": {
+      "diagnostic": "error: Instance x1: symbol ../design/opamp_cascode.sym not found",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-symbols/sky130_tests/LACG.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/adder_16bit.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/adder_1bit.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/adder_256bit.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/adder_32bit.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/adder_4bit.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/adder_64bit.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/all_sky130_gates.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/bandgap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1830 -730 2290 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/bandgap_opamp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1800 -1360 2600 -960 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/charge_pump.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 20 -1740 800 -1460 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/charge_pump2.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 500 -380 1460 -60 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/charge_pump_ideal.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/charge_pump_phasegen.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/cla_2bits.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/cla_4bits.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/cmos_ac_sweep.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 170 -980 880 -620 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/diode_ngspice.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/gain_stage.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/gates.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/gates_sky130.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/logic_ngspice.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 490 -390 1180 -160 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/lvnand.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/lvtnot.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/montecarlo_mismatch_sim.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1090 -700 1540 -260 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/n_diffamp.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/ngspice_flop.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/not.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/optimize_delay.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 430 -740 1330 -290 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/ota1tb.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/passgate.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/passgate_nlvt.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/simulate_ff.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/sky130_mismatch.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 670 -810 1280 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/sky130_oscillator.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 430 -1980 1460 -1610 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/srlatch.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/stdcells.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/stdcells_xspice.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/tb_bandgap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 820 -740 1280 -610 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/tb_bandgap_opamp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 440 -920 610 -770 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/tb_charge_pump.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 300 -1450 1180 -1050 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/tb_diff_amp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 840 -500 1640 -100 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/tb_ft_test.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 840 -710 1270 -450 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/tb_ft_test_2.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/tb_reram.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 420 -560 950 -250 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_ac.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1070 -580 1620 -330 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_analog.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_bipolar.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 790 -700 1590 -300 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_carry_lookahead.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 170 -800 1540 -470 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_comparator.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1030 -1780 2010 -1480 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_customplot.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -950 1190 -540 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_diode.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 910 -920 1320 -710 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_ff.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_format_override.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/test_generators.sch": {
+      "diagnostic": "error: Instance p1 (symbol sky130_tests/tier.tcl(@lab\\)): symbol reference is a generator command, which only Xschem can run",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-symbols/sky130_tests/test_hvl_cells.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 290 -730 1010 -330 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_inv.sch": {
+      "diagnostic": "error: Bus tap l19 is not supported: its net name depends on bus slicing only Xschem does",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "sky130-symbols/sky130_tests/test_jfet.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 590 -1150 1390 -750 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_lvs_ignore.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_mim_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 530 -920 1330 -520 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_mos_binning.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 520 -870 1030 -620 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_multisim.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 10 -810 690 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_nand2_noschematic.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/test_ngspice_flop.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 460 -480 1260 -230 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_nmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2830 -1110 3260 -790 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_nmos_sizes.sch": {
+      "status": "saved"
+    },
+    "sky130-symbols/sky130_tests/test_pmos.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 760 -1220 1020 -900 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_res.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2140 -370 2360 -210 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_s_xfer.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 360 -790 1160 -390 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_short_option.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_stdcells.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 260 -1500 1400 -1150 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_sweep_mos_w.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 610 -640 1100 -370 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_sweep_res_l.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 570 -640 1060 -370 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_varactor.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 810 -1080 1780 -590 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/test_vpp_cap.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1090 -850 1720 -520 {flags=graph",
+      "status": "open_refused"
+    },
+    "sky130-symbols/sky130_tests/zero_opamp.sch": {
+      "status": "saved"
+    },
+    "tt-opamp/xschem/opamp.sch": {
+      "status": "saved"
+    },
+    "tt-opamp/xschem/opamp_inv_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 330 -125 820 125 {flags=graph",
+      "status": "open_refused"
+    },
+    "tt-opamp/xschem/opamp_tb.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 310 -120 750 130 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/analyses/demo.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/binto7seg/bcd.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/binto7seg/sevenseg.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/binto7seg/sevenseg012.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/binto7seg/top.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/devices/intuitive_interface_cheatsheet.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/devices/verilog_delay.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/LCC_instances.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 850 -480 1150 -270 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/LM5134A.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/MSA-2643.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/Q1.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/Q2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/SYMBOL_include.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/TwoStageAmp.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/bus_keeper.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/classD_amp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1060 -1310 2040 -1000 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/cmos_example.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1050 -180 1680 -60 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/cmos_inv.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/diode_1.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/dlatch.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/doublepin.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/flop.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/greycnt.sch": {
+      "diagnostic": "error: Bus tap l10 is not supported: its net name depends on bus slicing only Xschem does",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/examples/lightning.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/lm317.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/lm337.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/loading.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/mos_power_ampli.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1400 -620 1660 -440 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/mos_power_ampli_extracted.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/nand2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/osc.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/plot_manipulation.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 970 -630 1770 -230 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/poweramp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1200 -310 1880 -120 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/poweramp_lcc.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2520 -20 3200 170 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/poweramp_xyce.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1260 -760 1940 -450 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/pump.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/rcline.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/real_capa.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/rlc.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 590 -1070 1390 -810 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/sr_flop.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/switch_rreal.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/symbol_include2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/tb_symbol_include.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/tb_test_evaluated_param.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 540 -740 1200 -340 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/tesla.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 10 -440 390 -280 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test2.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_ac.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1030 -550 1570 -350 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_ac_xyce.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1030 -550 1570 -350 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_backannotated_subckt.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 680 -520 1290 -250 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_bus_tap.sch": {
+      "diagnostic": "error: Bus tap l5 is not supported: its net name depends on bus slicing only Xschem does",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/examples/test_doublepin.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_evaluated_param.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/test_extracted_netlist.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 850 -470 1650 -70 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_jfet.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 590 -1150 1390 -750 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_lm324.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/test_lvs_ignore.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_ne555.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 730 -720 1530 -320 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_nyquist.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 2330 -1460 3150 -745 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_parametric_ports/buf.sch": {
+      "diagnostic": "error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/examples/test_parametric_ports/double_buf.sch": {
+      "diagnostic": "error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/examples/test_parametric_ports/inv.sch": {
+      "diagnostic": "error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/examples/test_parametric_ports/tb_param_ports.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1650 -1070 2130 -700 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_parametric_ports/tb_param_ports_lcc.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1770 -1580 2250 -1210 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/test_short_option.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/examples/xcross.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/examples/xnor.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/generators/my_inv.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/generators/test_generators.sch": {
+      "diagnostic": "error: Instance p1 (symbol tier.tcl(@lab\\)): symbol reference is a generator command, which only Xschem can run",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/generators/test_mosgen.sch": {
+      "diagnostic": "error: Instance M1 (symbol mosgen.tcl(@model\\)): symbol reference is a generator command, which only Xschem can run",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/generators/test_symbolgen.sch": {
+      "diagnostic": "error: Instance x1 (symbol symbolgen.tcl(inv,@ROUT\\)): symbol reference is a generator command, which only Xschem can run",
+      "status": "converter_refused",
+      "exit_code": 4
+    },
+    "xschem/xschem_library/gschem_import/MSA-2643.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/Q1.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/Q2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/TwoStageAmp.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/gTAG-consio.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/gTAG-jtagio.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/gTAG-psu.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/gTAG-ucont.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/gTAG.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/lightning.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/gschem_import/show_all_syms.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/inst_sch_select/comp3.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/inst_sch_select/comp3_empty.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/inst_sch_select/comp3_parax.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/inst_sch_select/inst_sch_select.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1240 -1010 2040 -600 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/logic/bf.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/eo.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/ff.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/iv.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/latch.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/mux21.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/ram.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/ram_tb.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/logic/sync_reg.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/test_mos_verilog.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/logic/test_ngspice.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 130 -1260 1450 -900 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/logic/testbench.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/adc.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1020 -940 1820 -850 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/amp_xschem.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 770 -500 1570 -100 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/and3_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/and_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/autozero_comp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 270 -1610 680 -1450 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/autozero_comp_xyce.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 10 -1500 750 -1030 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/boost.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 880 -700 1430 -590 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/buck.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 810 -1000 1460 -710 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/buck_boost.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 880 -700 1430 -590 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/buf_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/colpitts_xschem.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/comp_65nm.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/comp_ngspice.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 520 -415 630 -315 {name=l4{flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/counter_6bit_ngspice.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/delta_sigma.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 900 -970 1700 -630 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/diode_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/flip_flop_ngspice.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/full_adder_ngspice.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/half_adder_ngspice.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/hpf_xschem.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 970 -610 1960 -220 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/inv_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/keeper_ngspice.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/led_driver.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1230 -1490 2030 -1090 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/nand_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/nor_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/opamp_65nm.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/or_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/pv_ngspice.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 920 -820 1420 -580 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/solar_panel.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 640 -295 750 -195 {name=l26{flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/solar_panel_xyce.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1270 -930 1690 -740 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/tb_diff_amp.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 840 -990 1640 -580 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice/xnor_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice/xor_ngspice.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice_verilog_cosim/ainv.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/ngspice_verilog_cosim/ccap.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice_verilog_cosim/sar_adc.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice_verilog_cosim/tb_counter_wrapper.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 600 -1260 1340 -930 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice_verilog_cosim/tb_sar_adc.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 80 -1640 1140 -920 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/ngspice_verilog_cosim/tgate.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/pcb/0_pcb_top.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/pcb/hierarchical_tedax.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/pcb/pcb_current_protection.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 10 -1300 810 -900 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/pcb/pcb_current_protection_embed.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 50 -1370 850 -970 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/pcb/pcb_test1.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/pcb/pcb_test1_embed.sch": {
+      "diagnostic": "ERR Embedded symbols are unsupported for ROOM",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/pcb/pcb_test2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/pcb/pcb_voltage_protection.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/pcb/pcb_voltage_protection_embed.sch": {
+      "diagnostic": "ERR Embedded symbols are unsupported for ROOM",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/pcb/reg.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/pcb/voltage_protection.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/LD2QHDX4stef.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/bts.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/lvnand2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/lvnand3.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/lvnor2.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/lvnot.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/passhs.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom2_addlatch.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom2_col_prech.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom2_coldec.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom2_coldec_ref.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom2_ctrl.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 580 -400 1200 -280 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom2_predec1.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom2_predec3.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom2_predec4.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom2_sa.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 380 -650 1060 -510 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom2_sacell.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom3_array.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom3_array_ref.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/rom8k/rom3_rowdec.sch": {
+      "diagnostic": "ERR ROOM Phase 1 requires flat device symbols with a declared type; subcircuits are unsupported",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rom8k/rom8k.sch": {
+      "diagnostic": "ERR Graph boxes are unsupported (they have no ROOM object id): B 2 1840 -240 2890 0 {flags=graph",
+      "status": "open_refused"
+    },
+    "xschem/xschem_library/rulz-r8c33/rulz-r8c33.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/xTAG/xTAG-consio.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/xTAG/xTAG-jtagio.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/xTAG/xTAG-psu.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/xschem_simulator/logic_test.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/xschem_simulator/simulate_ff.sch": {
+      "status": "saved"
+    },
+    "xschem/xschem_library/xschem_simulator/switch_level_sim.sch": {
+      "status": "saved"
+    }
+  },
+  "source": "cs/converted-save-1796035959134312522/results.json",
+  "source_sha256": "864bf0cd497d7948186004aa7aaa75cf173b38c23930b474ba435dc172b6e6a1"
+}

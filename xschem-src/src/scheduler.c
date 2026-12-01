@@ -3385,8 +3385,13 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
             /* no implicit undo: if needed do it before loading */
             /* if(!reset_undo) xctx->push_undo(0); */
             if(!first_loaded) {
+#ifdef XSCHEM_HAS_ROOM
+              if((reset_undo & 1) && !is_room_document(f)) xctx->currsch = 0;
+              if(!keep_symbols && !is_room_document(f)) remove_symbols();
+#else
               if(reset_undo & 1) xctx->currsch = 0;
               if(!keep_symbols) remove_symbols();
+#endif
               if(!nofullzoom) {
                 xctx->zoom=CADINITIALZOOM;
                 xctx->mooz=1/CADINITIALZOOM;
@@ -3406,6 +3411,13 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
               first_loaded = 1;
 
               ret = load_schematic(load_symbols, f, reset_undo, !force);
+#ifdef XSCHEM_HAS_ROOM
+              if(!ret && is_room_document(f)) {
+                const char *error = Tcl_GetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
+                Tcl_SetResult(interp, (char *)(error ? error : "ROOM load failed"), TCL_VOLATILE);
+                return TCL_ERROR;
+              }
+#endif
 
               if(!(reset_undo & 1) && tclgetboolvar("preserve_undo")) {
                 save_undo_table(xctx->current_name, NULL, XGET); /* sets xctx->undo_initialized = 0 if not found */
@@ -5365,6 +5377,11 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
       if(!strcmp(xctx->sch[xctx->currsch], "")) {   /* check if unnamed schematic, use saveas in this case... */
         saveas(NULL, SCHEMATIC);
       } else {
+#ifdef XSCHEM_HAS_ROOM
+        if(xctx->room_document) {
+          if(!save_schematic(xctx->sch[xctx->currsch], fast)) return TCL_ERROR;
+        } else
+#endif
         save(0, fast);
       }
     }
@@ -5438,6 +5455,9 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
         tclvareval("cleanup_path {", argv[2], "}", NULL);
         my_strncpy(f, tclresult(), S(f));
       }
+#ifdef XSCHEM_HAS_ROOM
+      Tcl_UnsetVar(interp, "room_native_error", TCL_GLOBAL_ONLY);
+#endif
       if(argc > 3) {
         fptr = !strcmp(f, "") ? NULL : f;
         if(!strcmp(argv[3], "schematic")) saved = saveas(fptr, SCHEMATIC);
@@ -5449,6 +5469,12 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
         saved = saveas(fptr, SCHEMATIC);
       }
       else saved = saveas(NULL, SCHEMATIC);
+#ifdef XSCHEM_HAS_ROOM
+      if(!saved && Tcl_GetVar(interp, "room_native_error", TCL_GLOBAL_ONLY)) { /* a ROOM refusal is an error */
+        Tcl_SetResult(interp, (char *)Tcl_GetVar(interp, "room_native_error", TCL_GLOBAL_ONLY), TCL_VOLATILE);
+        return TCL_ERROR;
+      }
+#endif
       Tcl_SetResult(interp, my_itoa(saved), TCL_VOLATILE);
     }
 

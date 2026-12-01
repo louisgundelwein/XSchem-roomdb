@@ -1324,6 +1324,15 @@ proc room_install_title_hooks {} {
   }
 }
 
+# An Xschem built with native ROOM editing (room_native) opens only files read with Xschem's
+# symbols, so Save as ROOM passes its library path; other builds convert as before.
+proc room_import_options {} {
+  if {[info exists ::room_native] && [info exists ::XSCHEM_LIBRARY_PATH] && $::XSCHEM_LIBRARY_PATH ne ""} {
+    return [list -library-path $::XSCHEM_LIBRARY_PATH]
+  }
+  return {}
+}
+
 proc room_write {sch roompath} {
   room_ensure_loaded
   room_lock_assert_writable $roompath
@@ -1334,11 +1343,11 @@ proc room_write {sch roompath} {
     if {[catch {set data [xschem get_data]} err]} {
       error $err
     }
-    if {[catch {coreapi_import_data $data $roompath -lib xschem} err]} {
+    if {[catch {coreapi_import_data $data $roompath -lib xschem {*}[room_import_options]} err]} {
       error $err
     }
     catch {xschem set_modify 0}
-  } elseif {[catch {coreapi_import $sch $roompath -lib xschem} err]} {
+  } elseif {[catch {coreapi_import $sch $roompath -lib xschem {*}[room_import_options]} err]} {
     error $err
   }
   room_set_binding $sch $roompath

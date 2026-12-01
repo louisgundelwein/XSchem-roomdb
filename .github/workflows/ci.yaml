@@ -27,7 +27,7 @@ jobs:
         with:
           repository: IHP-GmbH/Room
           path: CommonDB
-          token: ${{ secrets.GH_PAT }}
+          ref: 6ed077e65e52d46eec6abe3c3e80b6ac27d8037b
 
       - name: Install dependencies
         run: bash XSchem-roomdb/scripts/ci-rocky8-deps.sh
@@ -104,7 +104,7 @@ jobs:
         with:
           repository: IHP-GmbH/Room
           path: CommonDB
-          token: ${{ secrets.GH_PAT }}
+          ref: 6ed077e65e52d46eec6abe3c3e80b6ac27d8037b
 
       - name: Verify CommonDB checkout
         run: test -f CommonDB/src/room_paths.h
@@ -167,12 +167,11 @@ jobs:
           set -euxo pipefail
           tar -xzf XSchem-roomdb/xschem-ubuntu24-bundle.tar.gz -C XSchem-roomdb
           test -x XSchem-roomdb/dist-bundle/xschem-run.sh
-          if ! timeout 8s xvfb-run -a XSchem-roomdb/dist-bundle/xschem-run.sh; then
-            status=$?
-            if [[ "${status}" -ne 124 ]]; then
-              echo "Smoke test failed with exit ${status}" >&2
-              exit "${status}"
-            fi
+          status=0
+          timeout 8s xvfb-run -a XSchem-roomdb/dist-bundle/xschem-run.sh || status=$?
+          if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then
+            echo "Smoke test failed with exit $status" >&2
+            exit "$status"
           fi
 
       - name: Upload xschem bundle
