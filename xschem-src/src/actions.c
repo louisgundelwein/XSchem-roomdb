@@ -572,10 +572,18 @@ int save(int confirm, int fast)
     if(has_x && confirm) {
       tcleval("ask_save");
       if(!strcmp(tclresult(), "") ) return -1; /* user clicks "Cancel" */
+#ifdef XSCHEM_HAS_ROOM
+      else if(!strcmp(tclresult(), "yes") ) return room_save_current(fast);
+#else
       else if(!strcmp(tclresult(), "yes") ) return save_schematic(xctx->sch[xctx->currsch], fast);
+#endif
       else return 0; /* user clicks "no" */
     } else {
+#ifdef XSCHEM_HAS_ROOM
+      return room_save_current(fast);
+#else
       return save_schematic(xctx->sch[xctx->currsch], fast);
+#endif
     }
   }
   return 1; /* circuit not changed: always succeeed */
@@ -1663,6 +1671,9 @@ int place_symbol(int pos, const char *symbol_name, double x, double y, short rot
   dbg(1, ("place_symbol(): done set_inst_prop()\n"));  /*  03-02-2000 */
 
 
+#ifdef XSCHEM_HAS_ROOM
+  xctx->inst[n].room_id = room_new_id();
+#endif
   xctx->instances++;/* translate expects the correct value of xctx->instances */
   /* After having assigned prop_ptr to new instance translate symbol reference
    * to resolve @params  --> res.tcl(@value\) --> res.tcl(100) */
@@ -4155,6 +4166,9 @@ int create_text(int draw_text, double x, double y, int rot, int flip, const char
     }
     #endif
   }
+#ifdef XSCHEM_HAS_ROOM
+  xctx->text[xctx->texts].room_id = room_new_id();
+#endif
   xctx->texts++;
   return 1;
 }

@@ -236,6 +236,9 @@ void trim_wires(void)
           i--; /* redo current i iteration, since we break the 'j' loop due to changed wire hash table */
           hash_wire(XDELETE, j, 0); /* rehash since endpoint x1, y1 changed */
           hash_wire(XINSERT, j, 0);
+#ifdef XSCHEM_HAS_ROOM
+          xctx->wire[xctx->wires].room_id = room_new_id();
+#endif
           xctx->wires++;
           changed = 1;
           break;
@@ -520,6 +523,9 @@ void break_wires_at_point(double x0, double y0, int align)
                          xctx->wire[xctx->wires].x2, xctx->wire[xctx->wires].y2));
         my_strdup(_ALLOC_ID_, &xctx->wire[xctx->wires].node, xctx->wire[i].node);
         xctx->need_reb_sel_arr=1;
+#ifdef XSCHEM_HAS_ROOM
+        xctx->wire[xctx->wires].room_id = room_new_id();
+#endif
         xctx->wires++;
         xctx->wire[i].x1 = x0;
         xctx->wire[i].y1 = y0;
@@ -596,6 +602,9 @@ void break_wires_at_pins(int remove)
                                  xctx->wire[xctx->wires].x2, xctx->wire[xctx->wires].y2));
                 my_strdup(_ALLOC_ID_, &xctx->wire[xctx->wires].node, xctx->wire[i].node);
                 xctx->need_reb_sel_arr=1;
+#ifdef XSCHEM_HAS_ROOM
+                xctx->wire[xctx->wires].room_id = room_new_id();
+#endif
                 xctx->wires++;
               } else {
                 deleted_wire = 1;
@@ -686,6 +695,9 @@ void break_wires_at_pins(int remove)
             xctx->wire[xctx->wires].node=NULL;
             hash_wire(XINSERT, xctx->wires, 0);  /* insertion happens at beginning of list */
             xctx->need_reb_sel_arr=1;
+#ifdef XSCHEM_HAS_ROOM
+            xctx->wire[xctx->wires].room_id = room_new_id();
+#endif
             xctx->wires++;
             xctx->wire[i].x1 = x0;
             xctx->wire[i].y1 = y0;
